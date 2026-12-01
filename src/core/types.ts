@@ -40,6 +40,8 @@ export interface SocialPost {
   status: PostStatus;
   approvalStatus: ApprovalStatus;
   socialMediaId: string;
+  /** The post's platform, as on its account; null when the account has since been removed from PostFast. */
+  platform: Platform | null;
   mediaItems: MediaItem[];
   scheduledAt: string | null;
   publishedAt: string | null;
@@ -47,7 +49,11 @@ export interface SocialPost {
   platformPostId: string | null;
   groupId: string | null;
   firstComment: string | null;
-  firstCommentError: string | null;
+  /**
+   * @deprecated Read the FIRST_COMMENT entry of `publishWarnings` instead. This is the
+   * same entry in the shape this field always had, or null.
+   */
+  firstCommentError: FirstCommentError | null;
   controls: ReadablePostControls;
   /**
    * Present on FAILED (and missed) posts. `code` carries platform-specific error codes
@@ -55,6 +61,46 @@ export interface SocialPost {
    * post was due) and MISSED_NOT_PUBLISHED (passed scheduled time + 2h grace unpublished).
    */
   lastError: { message: string; code: string | null } | null;
+  /**
+   * One entry per part of a PUBLISHED post that didn't go through, at most one per
+   * step; [] when there is none, and on every post that hasn't published. The post
+   * itself stays PUBLISHED. CAPTIONS and PLAYLIST entries are there when the post
+   * publishes; FIRST_COMMENT and THUMBNAIL entries come later, usually within minutes.
+   */
+  publishWarnings: PublishWarning[];
+}
+
+/**
+ * The parts of a post that run once it is live: its first comment, a custom video
+ * thumbnail (a YouTube thumbnail or a Facebook Reel cover), YouTube captions and the
+ * YouTube playlist.
+ */
+export type PublishWarningStep = 'FIRST_COMMENT' | 'THUMBNAIL' | 'CAPTIONS' | 'PLAYLIST';
+
+/** A part of a published post that didn't go through. */
+export interface PublishWarning {
+  step: PublishWarningStep;
+  /**
+   * PostFast's own code for a known cause (THUMBNAIL_NOT_ALLOWED,
+   * STORY_COMMENTS_UNSUPPORTED), otherwise the platform's code as a string, or null.
+   */
+  code: string | null;
+  /** An English sentence, ready to show to a user. */
+  message: string;
+}
+
+/**
+ * @deprecated The shape of the deprecated `SocialPost.firstCommentError`. Read the
+ * FIRST_COMMENT entry of `SocialPost.publishWarnings` instead.
+ */
+export interface FirstCommentError {
+  message: string;
+  code?: string | null;
+  platform?: Platform;
+  /** ISO 8601. */
+  timestamp?: string;
+  /** Support detail, not always the platform's own words. */
+  errorMessage?: string;
 }
 
 /**

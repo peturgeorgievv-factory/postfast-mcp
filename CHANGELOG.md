@@ -1,5 +1,11 @@
 # postfast-mcp
 
+## 0.16.3
+
+### Patch Changes
+
+- `list_posts` describes `publishWarnings`, which the API returns on every post: one `{ step, code, message }` entry for each part of a published post that didn't go through (`FIRST_COMMENT`, `THUMBNAIL`, `CAPTIONS` or `PLAYLIST`), with a message ready to show to the user, or `[]` when there is none. The post itself stays `PUBLISHED`. Captions and playlist entries are there when the post publishes; first comment and thumbnail entries come later, usually within minutes, so the description says to read recent posts again later. It also describes each post's `platform`, which the API returns (null when the post's account has since been removed from PostFast), so the post's own platform is read from the post instead of from `list_accounts`; the README and the social-media-post skill say the same. The `firstComment` description of `create_posts` and the YouTube line of the server instructions say that a first comment needs `youtubePrivacy` `PUBLIC` (the default) or `UNLISTED`: a private video with a first comment is refused, which fails the whole request. The exported `SocialPost` type gains `platform` and `publishWarnings` (`PublishWarning`, `PublishWarningStep`), and `firstCommentError` is typed as the object the API returns (`FirstCommentError`) or null, marked deprecated in favour of the `FIRST_COMMENT` entry. The social-media-post skill gives the YouTube rule too. Both bindings; no schema changes.
+
 ## 0.16.2
 
 ### Patch Changes
