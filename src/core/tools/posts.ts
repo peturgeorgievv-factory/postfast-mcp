@@ -65,7 +65,7 @@ const postItemSchema = (binding: Binding) =>
       .string()
       .optional()
       .describe(
-        'First comment posted automatically after publishing. Supported on X, Instagram, Facebook, YouTube, Threads, and TikTok (TikTok: max 1,200 chars).',
+        'First comment posted automatically after publishing. Supported on X, Instagram, Facebook, YouTube, Threads, and TikTok (TikTok: max 1,200 chars). On YouTube the video must be public or unlisted (controls.youtubePrivacy PUBLIC, the default, or UNLISTED): a private one with a first comment is refused, which fails the whole request.',
       ),
     mediaItems: z
       .array(mediaItemSchema(binding))
@@ -285,7 +285,7 @@ export const postTools: ToolDef[] = [
     binding: 'both',
     title: 'List Posts',
     description:
-      'List social media posts with optional filters for specific IDs, accounts, platform, status, and date range. Failed or missed posts carry a lastError { message, code }; codes include MISSED_DISCONNECTED (the account was disconnected when the post was due — reconnect, then retry) and MISSED_NOT_PUBLISHED (passed its scheduled time plus a 2h grace window without publishing). Each post also carries controls { threadsTopicTag, instagramPublishType, facebookContentType, tiktokIsDraft, youtubePrivacy }, each null when unset. Only the field for the post\'s own platform (its account\'s platform in list_accounts) is meaningful: posts created through the API store every platform\'s defaults, so the other fields can be non-null.',
+      'List social media posts with optional filters for specific IDs, accounts, platform, status, and date range. Failed or missed posts carry a lastError { message, code }; codes include MISSED_DISCONNECTED (the account was disconnected when the post was due — reconnect, then retry) and MISSED_NOT_PUBLISHED (passed its scheduled time plus a 2h grace window without publishing). A published post\'s publishWarnings [{ step, code, message }] has one entry for each part of it that didn\'t go through (step FIRST_COMMENT, THUMBNAIL, CAPTIONS or PLAYLIST), with a message ready to show the user, and is [] when there is none; the post itself stays PUBLISHED. CAPTIONS and PLAYLIST entries are there when the post publishes, while FIRST_COMMENT and THUMBNAIL ones come later, usually within minutes, so read recent posts again later. Each post also carries platform (as in list_accounts; null when the post\'s account has since been removed from PostFast) and controls { threadsTopicTag, instagramPublishType, facebookContentType, tiktokIsDraft, youtubePrivacy }, each null when unset. Only the field for the post\'s own platform is meaningful: posts created through the API store every platform\'s defaults, so the other fields can be non-null.',
     inputSchema: {
       page: z.number().int().min(0).default(0).describe('Page number (0-based)'),
       limit: z

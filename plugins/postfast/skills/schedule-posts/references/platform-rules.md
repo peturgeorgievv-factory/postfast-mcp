@@ -61,7 +61,7 @@ Settings go in `controls`. One `create_posts` call shares its `controls` across 
 - **LinkedIn**: a document (a PDF, Word or PowerPoint file, up to 60 MB) is an uploaded file passed as `linkedinAttachmentKey`, with its title in `linkedinAttachmentTitle`; without a title the post shows "Document". LinkedIn shows it as pages readers swipe through. A post with a document can't also carry images or a video: one with both fails to publish. The document goes on every LinkedIn post in the call, so a LinkedIn post with other media or another document needs its own call.
 - **X**: `xRetweetUrl` reposts an existing post; the text and media of the new post are ignored.
 - **Place tags**: find the place with `search_places`. Its id works as `facebookPlaceId` (Facebook feed posts only, not Reels, Stories or videos) and as `instagramLocationId` (Instagram posts with a single image or video, not carousels).
-- **First comment**: `firstComment` is posted right after the post goes out, on X, Instagram, Facebook, YouTube, Threads and TikTok (up to 1,200 on TikTok).
+- **First comment**: `firstComment` is posted shortly after the post goes out, on X, Instagram, Facebook, YouTube, Threads and TikTok (up to 1,200 on TikTok). On YouTube the video must be public or unlisted (`youtubePrivacy` PUBLIC, the default, or UNLISTED): a private video with a first comment is refused, which fails the whole `create_posts` call.
 - **AI-generated media**: set `instagramIsAiGenerated`, `youtubeContainsSyntheticMedia` or `tiktokIsAigc` when the image or video was made with AI. These labels can only be set when the post is created, so ask before you create it.
 
 ## Accounts
