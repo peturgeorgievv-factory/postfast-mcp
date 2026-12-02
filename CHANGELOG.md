@@ -1,5 +1,11 @@
 # postfast-mcp
 
+## 0.16.4
+
+### Patch Changes
+
+- Dependency security fixes, with no change to any tool description or server instruction. The MCP SDK range moves to `^1.32.2` and zod's to `^4.6.7`, and the lockfile moves the SDK's own dependencies to patched versions (cross-spawn 7.1.2, body-parser 2.4.0, fast-uri 3.1.9, hono 4.13.23, @hono/node-server 2.1.11, ip-address 10.7.7, qs 6.17.1), so the `.mcpb` bundle, which is built from the lockfile, ships them. With zod 4.6.7, two rendered input schemas change: `create_posts` lists `posts` as required, and the `email` pattern of `generate_connect_link` follows zod's current email check. Installs that resolve dependencies fresh, such as npx, already received these versions, so the surface they see doesn't change. Code that imports `postfast-mcp/core` needs zod 4.6.7 or later, which the new range asks for. The calendar view is rebuilt with vite 8.3.8, and its `@openai/mcp-extensions` dependency now uses the same zod as the rest of the package (through an `overrides` entry), so the view bundles a single, patched zod.
+
 ## 0.16.3
 
 ### Patch Changes

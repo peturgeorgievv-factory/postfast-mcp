@@ -9,7 +9,7 @@ import { RestAdapter } from './rest-adapter.js';
 const server = new McpServer(
   {
     name: 'postfast',
-    version: '0.16.3',
+    version: '0.16.4',
   },
   { instructions: instructionsFor('stdio') },
 );
