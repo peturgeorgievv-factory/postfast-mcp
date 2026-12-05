@@ -62,7 +62,7 @@ Settings go in `controls`. One `create_posts` call shares its `controls` across 
 - **X**: `xRetweetUrl` reposts an existing post; the text and media of the new post are ignored.
 - **Place tags**: find the place with `search_places`. Its id works as `facebookPlaceId` (Facebook feed posts only, not Reels, Stories or videos) and as `instagramLocationId` (Instagram posts with a single image or video, not carousels).
 - **First comment**: `firstComment` is posted shortly after the post goes out, on X, Instagram, Facebook, YouTube, Threads and TikTok (up to 1,200 on TikTok). On YouTube the video must be public or unlisted (`youtubePrivacy` PUBLIC, the default, or UNLISTED): a private video with a first comment is refused, which fails the whole `create_posts` call.
-- **AI-generated media**: set `instagramIsAiGenerated`, `youtubeContainsSyntheticMedia` or `tiktokIsAigc` when the image or video was made with AI. These labels can only be set when the post is created, so ask before you create it.
+- **AI-generated media**: set `instagramIsAiGenerated`, `youtubeContainsSyntheticMedia`, `tiktokIsAigc` or `facebookIsAiGenerated` when the image or video was made with AI. On Facebook the label goes only on Reels and video Stories: a feed post or a photo Story with it is refused, which fails the whole `create_posts` call, so put those in a separate call without it. These labels can only be set when the post is created, so ask before you create it.
 
 ## Accounts
 
