@@ -55,6 +55,7 @@ If any PostFast tool call fails with an authentication/401 error, tell the user:
   - REEL: 1 video only
   - STORY: 1 image OR 1 video
 - `facebookReelsCollaborators`: array of usernames (for Reels)
+- `facebookIsAiGenerated`: boolean, default false — adds Facebook's "AI content" label. Reels and video Stories only (`facebookContentType` REEL, or STORY with a video); on any other Facebook post it is rejected with HTTP 400, which fails the whole `create_posts` call, so put Facebook feed posts and photo Stories in a separate call. Set at creation only; the label can't be added or removed after publishing
 
 ### TikTok
 - `tiktokPrivacy`: **deprecated** — don't rely on it to choose who sees a post; to post privately, send a draft (`tiktokIsDraft: true`), whose audience is picked when it is finished in the TikTok app
@@ -131,4 +132,4 @@ If any PostFast tool call fails with an authentication/401 error, tell the user:
 - When posting to Google Business Profile, always fetch locations first — `gbpLocationId` is required.
 - Use DRAFT status if the user wants to review posts in the PostFast dashboard before they go live.
 - The `firstComment` feature is useful for adding hashtags on Instagram without cluttering the caption.
-- For AI-generated media, set the disclosure control for that platform: `instagramIsAiGenerated`, `youtubeContainsSyntheticMedia`, or `tiktokIsAigc`. All three are set at creation time only — there's no way to add or remove the label after publishing, so ask before scheduling. The other platforms expose no AI flag.
+- For AI-generated media, set the disclosure control for that platform: `instagramIsAiGenerated`, `youtubeContainsSyntheticMedia`, `tiktokIsAigc`, or `facebookIsAiGenerated` (Facebook Reels and video Stories only). All four are set at creation time only — there's no way to add or remove the label after publishing, so ask before scheduling. The other platforms expose no AI flag.

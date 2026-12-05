@@ -111,7 +111,7 @@ const controlsSchema = (binding: Binding) =>
       .boolean()
       .optional()
       .describe(
-        "Declare the post as AI-generated content (videos and photo posts). Instagram's equivalent is instagramIsAiGenerated, YouTube's is youtubeContainsSyntheticMedia.",
+        "Declare the post as AI-generated content (videos and photo posts). Instagram's equivalent is instagramIsAiGenerated, YouTube's is youtubeContainsSyntheticMedia, Facebook's is facebookIsAiGenerated (Reels and video Stories only).",
       ),
     tiktokTitle: z
       .string()
@@ -161,7 +161,7 @@ const controlsSchema = (binding: Binding) =>
       .boolean()
       .optional()
       .describe(
-        "Adds Instagram's 'AI info' label to the post — set it when the image or video was AI-generated. Applies to images, reels, stories and carousels; on a carousel it labels the whole post, not individual slides. Set at creation only: the label cannot be added or removed after publishing. TikTok's equivalent is tiktokIsAigc, YouTube's is youtubeContainsSyntheticMedia.",
+        "Adds Instagram's 'AI info' label to the post — set it when the image or video was AI-generated. Applies to images, reels, stories and carousels; on a carousel it labels the whole post, not individual slides. Set at creation only: the label cannot be added or removed after publishing. TikTok's equivalent is tiktokIsAigc, YouTube's is youtubeContainsSyntheticMedia, Facebook's is facebookIsAiGenerated (Reels and video Stories only).",
       ),
     // YouTube
     youtubePrivacy: z.enum(['PUBLIC', 'PRIVATE', 'UNLISTED']).optional(),
@@ -173,7 +173,7 @@ const controlsSchema = (binding: Binding) =>
       .boolean()
       .optional()
       .describe(
-        "Discloses that the video contains realistic altered or synthetic (AI) content. Sent to YouTube only when true. Set at creation only. Instagram's equivalent is instagramIsAiGenerated, TikTok's is tiktokIsAigc.",
+        "Discloses that the video contains realistic altered or synthetic (AI) content. Sent to YouTube only when true. Set at creation only. Instagram's equivalent is instagramIsAiGenerated, TikTok's is tiktokIsAigc, Facebook's is facebookIsAiGenerated (Reels and video Stories only).",
       ),
     youtubeTitle: z.string().optional(),
     youtubePlaylistId: z
@@ -227,6 +227,12 @@ const controlsSchema = (binding: Binding) =>
       .optional()
       .describe(
         'Display-only place label from search_places (stored for your portal; never sent to Meta)',
+      ),
+    facebookIsAiGenerated: z
+      .boolean()
+      .optional()
+      .describe(
+        "Adds Facebook's 'AI content' label: set it when the video was AI-generated. Facebook Reels and video Stories only (facebookContentType REEL, or STORY with a video). On any other Facebook post it is rejected with HTTP 400 \"facebookIsAiGenerated.contentType.notSupported\", which fails the whole create_posts call, so put Facebook feed posts and photo Stories in a separate call. Set at creation only: the label cannot be added or removed after publishing. Instagram's equivalent is instagramIsAiGenerated, TikTok's is tiktokIsAigc, YouTube's is youtubeContainsSyntheticMedia.",
       ),
     // Google Business Profile
     gbpLocationId: z

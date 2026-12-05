@@ -1,5 +1,11 @@
 # postfast-mcp
 
+## 0.17.0
+
+### Minor Changes
+
+- Facebook: `create_posts` takes `controls.facebookIsAiGenerated`, which adds Facebook's "AI content" label to a Reel or a video Story (`facebookContentType` REEL, or STORY with a video). The API refuses it on any other Facebook post with HTTP 400 `facebookIsAiGenerated.contentType.notSupported`, which fails the whole call, so Facebook feed posts and photo Stories go in a separate call. The label is set at creation only. The descriptions of `tiktokIsAigc`, `instagramIsAiGenerated` and `youtubeContainsSyntheticMedia` name it as Facebook's equivalent, and the exported `PostControls` type, the social-media-post skill and the README match.
+
 ## 0.16.4
 
 ### Patch Changes
