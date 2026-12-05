@@ -262,7 +262,7 @@
                 "type": "boolean"
               },
               "tiktokIsAigc": {
-                "description": "Declare the post as AI-generated content (videos and photo posts). Instagram's equivalent is instagramIsAiGenerated, YouTube's is youtubeContainsSyntheticMedia.",
+                "description": "Declare the post as AI-generated content (videos and photo posts). Instagram's equivalent is instagramIsAiGenerated, YouTube's is youtubeContainsSyntheticMedia, Facebook's is facebookIsAiGenerated (Reels and video Stories only).",
                 "type": "boolean"
               },
               "tiktokTitle": {
@@ -315,7 +315,7 @@
                 "maxLength": 255
               },
               "instagramIsAiGenerated": {
-                "description": "Adds Instagram's 'AI info' label to the post — set it when the image or video was AI-generated. Applies to images, reels, stories and carousels; on a carousel it labels the whole post, not individual slides. Set at creation only: the label cannot be added or removed after publishing. TikTok's equivalent is tiktokIsAigc, YouTube's is youtubeContainsSyntheticMedia.",
+                "description": "Adds Instagram's 'AI info' label to the post — set it when the image or video was AI-generated. Applies to images, reels, stories and carousels; on a carousel it labels the whole post, not individual slides. Set at creation only: the label cannot be added or removed after publishing. TikTok's equivalent is tiktokIsAigc, YouTube's is youtubeContainsSyntheticMedia, Facebook's is facebookIsAiGenerated (Reels and video Stories only).",
                 "type": "boolean"
               },
               "youtubePrivacy": {
@@ -342,7 +342,7 @@
                 "type": "boolean"
               },
               "youtubeContainsSyntheticMedia": {
-                "description": "Discloses that the video contains realistic altered or synthetic (AI) content. Sent to YouTube only when true. Set at creation only. Instagram's equivalent is instagramIsAiGenerated, TikTok's is tiktokIsAigc.",
+                "description": "Discloses that the video contains realistic altered or synthetic (AI) content. Sent to YouTube only when true. Set at creation only. Instagram's equivalent is instagramIsAiGenerated, TikTok's is tiktokIsAigc, Facebook's is facebookIsAiGenerated (Reels and video Stories only).",
                 "type": "boolean"
               },
               "youtubeTitle": {
@@ -415,6 +415,10 @@
                 "description": "Display-only place label from search_places (stored for your portal; never sent to Meta)",
                 "type": "string",
                 "maxLength": 255
+              },
+              "facebookIsAiGenerated": {
+                "description": "Adds Facebook's 'AI content' label: set it when the video was AI-generated. Facebook Reels and video Stories only (facebookContentType REEL, or STORY with a video). On any other Facebook post it is rejected with HTTP 400 \"facebookIsAiGenerated.contentType.notSupported\", which fails the whole create_posts call, so put Facebook feed posts and photo Stories in a separate call. Set at creation only: the label cannot be added or removed after publishing. Instagram's equivalent is instagramIsAiGenerated, TikTok's is tiktokIsAigc, YouTube's is youtubeContainsSyntheticMedia.",
+                "type": "boolean"
               },
               "gbpLocationId": {
                 "description": "GBP location resource name — the locationId field from list_gbp_locations",

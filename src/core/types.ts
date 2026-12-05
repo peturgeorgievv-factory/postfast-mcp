@@ -302,6 +302,7 @@ export interface PostControls {
   facebookTargetCountries?: string[];
   facebookPlaceId?: string;
   facebookPlaceName?: string;
+  facebookIsAiGenerated?: boolean;
   // Google Business Profile
   gbpLocationId?: string;
   gbpTopicType?: 'STANDARD' | 'EVENT' | 'OFFER';
