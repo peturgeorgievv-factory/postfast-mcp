@@ -97,7 +97,13 @@ jobs:
           # Prune to production deps so the bundle ships only runtime node_modules.
           npm ci --omit=dev
           npx -y @anthropic-ai/mcpb@2.1.2 pack . postfast-mcp.mcpb
-          gh release upload "$GITHUB_REF_NAME" postfast-mcp.mcpb --clobber
+          # Two assets, never one. `gemini extensions install <repo URL>`
+          # takes the latest release and installs its only asset as the
+          # extension, and it cannot unpack a .mcpb. With two assets it installs
+          # the release's source archive, which has gemini-extension.json at
+          # its root.
+          sha256sum postfast-mcp.mcpb > postfast-mcp.mcpb.sha256
+          gh release upload "$GITHUB_REF_NAME" postfast-mcp.mcpb postfast-mcp.mcpb.sha256 --clobber
 
       # The release-bot app secrets are referenced ONLY on these two steps —
       # never job/workflow env, where they would sit in the environment of

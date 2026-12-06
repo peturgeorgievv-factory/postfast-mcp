@@ -7,10 +7,10 @@
 // .claude-plugin/plugin.json (plugin update detection keys off this file's
 // version inside the npm package; its MCP launcher is pinned to
 // postfast-mcp@<version> too), .claude-plugin/marketplace.json (plugins[]),
-// .cursor-plugin/plugin.json (version and launcher pin, as for the Claude
-// Code plugin), packages/postfast/package.json (the `postfast` package: its
-// version and its exact postfast-mcp pin), src/stdio/index.ts, and
-// package-lock.json (regenerated via npm).
+// .cursor-plugin/plugin.json and gemini-extension.json (version and launcher
+// pin, as for the Claude Code plugin), packages/postfast/package.json (the
+// `postfast` package: its version and its exact postfast-mcp pin),
+// src/stdio/index.ts, and package-lock.json (regenerated via npm).
 // JSON files are edited textually to preserve their checked-in formatting;
 // in each of them every `"version": "x.y.z"` key is one of our stamps
 // ("manifest_version" and dependency ranges never match the pattern).
@@ -88,7 +88,7 @@ function stampAliasPackage(relPath) {
   return { relPath, path, stamped };
 }
 
-const pinned = ['.claude-plugin/plugin.json', '.cursor-plugin/plugin.json'].map(pinLauncher);
+const pinned = ['.claude-plugin/plugin.json', '.cursor-plugin/plugin.json', 'gemini-extension.json'].map(pinLauncher);
 const aliasPackage = stampAliasPackage('packages/postfast/package.json');
 for (const { relPath, path, stamped } of pinned) {
   writeFileSync(path, stamped);
@@ -101,6 +101,7 @@ stampJson('server.json');
 stampJson('.claude-plugin/plugin.json');
 stampJson('.claude-plugin/marketplace.json');
 stampJson('.cursor-plugin/plugin.json');
+stampJson('gemini-extension.json');
 
 // src/stdio/index.ts — the MCP server's self-reported version literal.
 const indexPath = join(root, 'src/stdio/index.ts');

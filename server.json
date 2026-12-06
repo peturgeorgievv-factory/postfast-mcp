@@ -15,12 +15,12 @@
     "url": "https://github.com/peturgeorgievv-factory/postfast-mcp",
     "source": "github"
   },
-  "version": "0.17.0",
+  "version": "0.17.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "postfast",
-      "version": "0.17.0",
+      "version": "0.17.1",
       "transport": {
         "type": "stdio"
       },
@@ -38,7 +38,16 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://mcp.postfa.st/mcp"
+      "url": "https://mcp.postfa.st/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional. Bearer followed by your PostFast workspace API key (in PostFast, open API in the sidebar and click Generate API Key). Leave it empty to sign in with OAuth instead.",
+          "isRequired": false,
+          "isSecret": true,
+          "placeholder": "Bearer <workspace API key>"
+        }
+      ]
     }
   ]
 }
