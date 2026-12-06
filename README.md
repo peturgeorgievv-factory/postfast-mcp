@@ -1,6 +1,6 @@
 # PostFast MCP Server
 
-MCP server for the [PostFast](https://postfa.st) API — schedule and manage social media posts via AI tools like Claude, Cursor, VS Code, and more.
+MCP server for the [PostFast](https://postfa.st) API — schedule and manage social media posts via AI tools like Claude, Cursor, VS Code, Gemini CLI, and more.
 
 ## Hosted connector (no install)
 
@@ -11,6 +11,8 @@ https://mcp.postfa.st/mcp
 ```
 
 Add it as a remote/streamable-HTTP MCP server in any client that supports OAuth (e.g. ChatGPT, Claude). You'll be prompted to sign in to PostFast and authorize access on first use.
+
+A client that can't sign in with OAuth but lets you set a request header can send your workspace API key instead: `Authorization: Bearer <your API key>`, or the key alone in a `pf-api-key` header. The connection then works in that key's workspace, and new posts still wait for your approval.
 
 Want to run the server yourself instead? Use the npx + API-key setup in **Quick Start** below.
 
@@ -99,6 +101,16 @@ claude mcp add --scope user postfast --env POSTFAST_API_KEY=your-api-key-here --
 This repository is also a Cursor plugin: the PostFast MCP server together with its two skills, for scheduling posts and for the comments inbox.
 
 To install it, open **Customize** in Cursor, search the marketplace for **PostFast**, select **Install**, and paste your API key when Cursor asks for it. Cursor starts the server with that key, so there is nothing else to configure. If PostFast doesn't show up in the marketplace yet, add the server by hand with the config below.
+
+#### Gemini CLI
+
+This repository is also a Gemini CLI extension: the PostFast MCP server together with its two skills, for scheduling posts and for the comments inbox.
+
+```bash
+gemini extensions install https://github.com/peturgeorgievv-factory/postfast-mcp
+```
+
+Gemini CLI asks for your API key during the install and keeps it in your system keychain. To set or change the key later, run `gemini extensions config postfast POSTFAST_API_KEY`. Restart Gemini CLI afterwards.
 
 #### Cursor / VS Code / Windsurf / Other MCP clients
 
@@ -238,6 +250,7 @@ POSTFAST_API_KEY=your-key npx @modelcontextprotocol/inspector npx postfast-mcp
 | npm | [`postfast-mcp`](https://www.npmjs.com/package/postfast-mcp), and [`postfast`](https://www.npmjs.com/package/postfast), which runs the same server at the same version: `npx -y postfast` |
 | MCP Registry | `st.postfa/postfast` (up to 0.15.3: `io.github.peturgeorgievv-factory/postfast-mcp`, now deprecated) |
 | Hosted MCP server | `https://mcp.postfa.st/mcp` |
+| Gemini CLI extension | `postfast`, installed from this repository |
 
 ## API Docs
 

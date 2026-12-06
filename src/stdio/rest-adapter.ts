@@ -57,6 +57,15 @@ function detectContentType(filePath: string): { contentType: string; type: Uploa
   return { contentType, type };
 }
 
+/** What the stdio server prints, on one line, when it starts without a key. */
+export const MISSING_API_KEY_MESSAGE =
+  'POSTFAST_API_KEY is not set. Get a key in PostFast: open API in the sidebar and click Generate API Key. New to PostFast? Start the 7-day free trial at https://app.postfa.st';
+
+/** True when the environment holds a usable POSTFAST_API_KEY. */
+export function hasApiKey(env: NodeJS.ProcessEnv = process.env): boolean {
+  return Boolean(env.POSTFAST_API_KEY?.trim());
+}
+
 /** The stdio bin's BackendPort: the public PostFast REST API over pf-api-key. */
 export class RestAdapter implements BackendPort {
   private baseUrl: string;
@@ -69,10 +78,8 @@ export class RestAdapter implements BackendPort {
       '',
     );
 
-    if (!this.apiKey) {
-      throw new Error(
-        'POSTFAST_API_KEY environment variable is required. Generate one in PostFast → Workspace Settings → API Key.',
-      );
+    if (!hasApiKey()) {
+      throw new Error(MISSING_API_KEY_MESSAGE);
     }
   }
 

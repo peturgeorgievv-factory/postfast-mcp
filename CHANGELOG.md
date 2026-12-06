@@ -1,5 +1,12 @@
 # postfast-mcp
 
+## 0.17.1
+
+### Patch Changes
+
+- The repository is now also a Gemini CLI extension. `gemini-extension.json` runs the stdio server, pinned to this release like the Claude Code and Cursor plugins, and declares `POSTFAST_API_KEY` as a sensitive setting: Gemini CLI asks for it at install and keeps it in the system keychain. Gemini CLI also loads the two skills from `skills/`. `npm run version` stamps the manifest's version and launcher pin with the other manifests. `gemini extensions install https://github.com/peturgeorgievv-factory/postfast-mcp` installs the latest GitHub Release. Gemini CLI installs a release's only asset as the extension and cannot unpack the `.mcpb`, so every release now attaches a second asset, `postfast-mcp.mcpb.sha256`. With two assets, Gemini CLI installs the release's source archive instead. In the MCP Registry entry, the hosted remote now declares an optional, secret `Authorization` header. It takes `Bearer` followed by a workspace API key, and left empty, the client signs in with OAuth. The README gains a Gemini CLI section and the API-key route of the hosted connector. The MCP server and its tools are unchanged, and the manifest stays out of the npm package and the `.mcpb`.
+- The stdio server started without `POSTFAST_API_KEY` (unset, empty or blank) now prints one line on stderr and exits with code 1, instead of throwing a stack trace: "POSTFAST_API_KEY is not set. Get a key in PostFast: open API in the sidebar and click Generate API Key. New to PostFast? Start the 7-day free trial at https://app.postfa.st". A key is checked only for being present, as before.
+
 ## 0.17.0
 
 ### Minor Changes

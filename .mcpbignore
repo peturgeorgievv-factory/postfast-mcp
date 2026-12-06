@@ -9,6 +9,7 @@ tsconfig.json
 .claude/
 .claude-plugin/
 /.cursor-plugin/
+/gemini-extension.json
 /assets/
 /plugins/
 /packages/
