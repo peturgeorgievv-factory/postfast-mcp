@@ -112,6 +112,14 @@ gemini extensions install https://github.com/peturgeorgievv-factory/postfast-mcp
 
 Gemini CLI asks for your API key during the install and keeps it in your system keychain. To set or change the key later, run `gemini extensions config postfast POSTFAST_API_KEY`. Restart Gemini CLI afterwards.
 
+#### Kiro
+
+This repository is also a Kiro power: the PostFast MCP server together with its two skills, for scheduling posts and for the comments inbox.
+
+In Kiro, open the Powers panel, choose **Add Custom Power**, then **Import power from a repository URL**, and enter `https://github.com/peturgeorgievv-factory/postfast-mcp`. In Kiro CLI, clone this repository and run `kiro-cli powers install <path to the clone>`.
+
+The power reads your API key from the `POSTFAST_API_KEY` environment variable: add `export POSTFAST_API_KEY=your-api-key-here` to your shell profile (`~/.zshrc` or `~/.bashrc`) and restart Kiro. If Kiro asks you to approve the variable, approve it.
+
 #### Cursor / VS Code / Windsurf / Other MCP clients
 
 Add to your MCP config (`.mcp.json`, `mcp.json`, or the tool's settings UI):
