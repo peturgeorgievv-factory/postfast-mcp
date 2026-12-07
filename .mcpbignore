@@ -10,6 +10,10 @@ tsconfig.json
 .claude-plugin/
 /.cursor-plugin/
 /gemini-extension.json
+/plugin.json
+/mcp.json
+/dev.kiro/
+/lhm.plugin.json
 /assets/
 /plugins/
 /packages/

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "postfast",
+  "version": "0.17.1",
+  "description": "Schedule and publish social media posts, including video, to Instagram, TikTok, Facebook, YouTube, LinkedIn, X, Threads, Pinterest, Bluesky, Telegram and Google Business Profile with PostFast, and read and answer comments on Instagram, Facebook, TikTok and Threads.",
+  "author": {
+    "name": "PostFast",
+    "url": "https://postfa.st"
+  },
+  "homepage": "https://postfa.st/api-integrations/mcp",
+  "repository": "https://github.com/peturgeorgievv-factory/postfast-mcp",
+  "license": "MIT",
+  "keywords": [
+    "postfast",
+    "social media",
+    "social media scheduler",
+    "schedule posts",
+    "schedule social media posts",
+    "content calendar",
+    "instagram",
+    "tiktok",
+    "facebook",
+    "linkedin",
+    "youtube",
+    "pinterest",
+    "bluesky",
+    "google business profile",
+    "comments inbox"
+  ]
+}
