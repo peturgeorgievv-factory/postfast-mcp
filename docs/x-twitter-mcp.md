@@ -32,7 +32,7 @@ Setup for Claude Desktop, Claude Code, Cursor, VS Code, Gemini CLI and Kiro is i
 
 ## Limits
 
-- 280 characters per post, or 4,000 when the account has X Premium; PostFast checks the account's own plan when the post is created. Every link counts as 23 characters, however long it is.
+- 280 characters per post on a free X account, or 4,000 with a paid X subscription (Basic, Premium or Premium+). PostFast reads the account's subscription from X when the account connects and checks each post against it when the post is created; if X didn't report one, it allows 4,000. Every link counts as 23 characters, however long it is.
 - Up to 4 images or 1 video per post, never both. Videos up to 250 MB, images up to 10 MB.
 - Posts with a link need an active paid PostFast plan. During the trial, or while a payment is failing, a scheduled X post with a link in its text or first comment (a bare domain such as example.com counts) is refused, and so is every post in the same call. Drafts aren't checked; send the post without the link, or save it as a draft.
 - Each X account publishes up to 6 posts a day, or 9 on the Pro and Enterprise plans.
