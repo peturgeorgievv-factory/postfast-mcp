@@ -1,7 +1,7 @@
 {
   "identifier": "peturgeorgievv-factory-postfast-mcp",
   "name": "PostFast",
-  "version": "0.17.1",
+  "version": "0.17.2",
   "description": "Schedule and manage social media posts with PostFast on Instagram, TikTok, Facebook, YouTube, LinkedIn, X, Threads, Pinterest, Bluesky, Telegram and Google Business Profile, answer comments on Instagram, Facebook, TikTok and Threads, and see how your posts performed. Run it locally with npx -y postfast-mcp and your workspace API key in POSTFAST_API_KEY: in PostFast, open API in the sidebar, then click Generate API Key. Or connect to the hosted server at https://mcp.postfa.st/mcp and sign in with OAuth, or send the workspace API key as Authorization: Bearer <key>.",
   "author": "PostFast",
   "authorUrl": "https://postfa.st",

@@ -1,6 +1,6 @@
 {
   "name": "postfast",
-  "version": "0.17.1",
+  "version": "0.17.2",
   "description": "Schedule, manage and analyze social media posts with PostFast across X, Instagram, Facebook, TikTok, LinkedIn, YouTube, Threads, Pinterest, Bluesky, Telegram and Google Business Profile. Runs the PostFast MCP server with your workspace API key, plus skills for posting and for the comments inbox.",
   "settings": [
     {
@@ -13,7 +13,7 @@
   "mcpServers": {
     "postfast": {
       "command": "npx",
-      "args": ["-y", "postfast-mcp@0.17.1"],
+      "args": ["-y", "postfast-mcp@0.17.2"],
       "env": {
         "POSTFAST_API_KEY": "${POSTFAST_API_KEY}"
       }
