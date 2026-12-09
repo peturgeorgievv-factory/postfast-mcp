@@ -366,18 +366,6 @@
                   "STORY"
                 ]
               },
-              "facebookAllowComments": {
-                "type": "boolean"
-              },
-              "facebookPrivacy": {
-                "type": "string",
-                "enum": [
-                  "PUBLIC",
-                  "FRIENDS_OF_FRIENDS",
-                  "FRIENDS",
-                  "SELF"
-                ]
-              },
               "facebookCarouselMainLink": {
                 "type": "string"
               },

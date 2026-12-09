@@ -1,6 +1,24 @@
 # PostFast MCP Server
 
-MCP server for the [PostFast](https://postfa.st) API — schedule and manage social media posts via AI tools like Claude, Cursor, VS Code, Gemini CLI, and more.
+MCP server for the [PostFast](https://postfa.st) API: schedule and publish posts on Instagram, TikTok, YouTube, LinkedIn, Facebook, X (Twitter), Pinterest, Threads, Bluesky, Telegram and Google Business Profile from Claude, ChatGPT, Cursor, VS Code, Gemini CLI and other MCP clients.
+
+## Networks
+
+One server covers all eleven networks. Each page says what the tools do on that network, its limits, and how to ask for a post:
+
+| Network | What the server does there |
+|---------|----------------------------|
+| [Instagram MCP server](https://github.com/peturgeorgievv-factory/postfast-mcp/blob/main/docs/instagram-mcp.md) | Feed posts, carousels, Reels, Stories and trial reels; comments, with private replies |
+| [TikTok MCP server](https://github.com/peturgeorgievv-factory/postfast-mcp/blob/main/docs/tiktok-mcp.md) | Videos and photo posts, drafts to the TikTok inbox, licensed sounds; comments |
+| [YouTube MCP server](https://github.com/peturgeorgievv-factory/postfast-mcp/blob/main/docs/youtube-mcp.md) | Shorts and videos with title, privacy, playlist, thumbnail, language and captions |
+| [LinkedIn MCP server](https://github.com/peturgeorgievv-factory/postfast-mcp/blob/main/docs/linkedin-mcp.md) | Profile and company page posts with images, a video, or a PDF, Word or PowerPoint document |
+| [Facebook MCP server](https://github.com/peturgeorgievv-factory/postfast-mcp/blob/main/docs/facebook-mcp.md) | Page posts, link carousels, Reels and Stories; comments |
+| [X (Twitter) MCP server](https://github.com/peturgeorgievv-factory/postfast-mcp/blob/main/docs/x-twitter-mcp.md) | Posts with up to 4 images or a video, a reply under each, reposts |
+| [Pinterest MCP server](https://github.com/peturgeorgievv-factory/postfast-mcp/blob/main/docs/pinterest-mcp.md) | Image and video pins on the board you pick, with a destination link |
+| [Threads MCP server](https://github.com/peturgeorgievv-factory/postfast-mcp/blob/main/docs/threads-mcp.md) | Text, image, video and carousel posts with a topic; replies |
+| [Bluesky MCP server](https://github.com/peturgeorgievv-factory/postfast-mcp/blob/main/docs/bluesky-mcp.md) | Text posts with up to 10 images or a video |
+| [Telegram MCP server](https://github.com/peturgeorgievv-factory/postfast-mcp/blob/main/docs/telegram-mcp.md) | Channel and group posts with up to 10 photos and videos |
+| [Google Business Profile MCP server](https://github.com/peturgeorgievv-factory/postfast-mcp/blob/main/docs/google-business-profile-mcp.md) | Updates, events and offers per location, with a button |
 
 ## Hosted connector (no install)
 
@@ -10,7 +28,7 @@ Prefer not to run anything locally? Connect to the hosted endpoint and authentic
 https://mcp.postfa.st/mcp
 ```
 
-Add it as a remote/streamable-HTTP MCP server in any client that supports OAuth (e.g. ChatGPT, Claude). You'll be prompted to sign in to PostFast and authorize access on first use.
+Add it as a remote/streamable-HTTP MCP server in any client that supports OAuth (e.g. ChatGPT, Claude). You'll be prompted to sign in to PostFast and authorize access on first use. PostFast is listed in [Claude's connector directory](https://claude.ai/directory/postfast) and in the [ChatGPT plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6a5cb08939488191b11c6c5648be95b9), so in those apps you can add it from the directory instead of pasting the address.
 
 A client that can't sign in with OAuth but lets you set a request header can send your workspace API key instead: `Authorization: Bearer <your API key>`, or the key alone in a `pf-api-key` header. The connection then works in that key's workspace, and new posts still wait for your approval.
 
@@ -205,7 +223,7 @@ Store the secret in your receiver as soon as the endpoint is created. An endpoin
 
 ## Supported Platforms
 
-Facebook, Instagram, X (Twitter), TikTok, LinkedIn, YouTube, BlueSky, Threads, Pinterest, Telegram, Google Business Profile
+Facebook, Instagram, X (Twitter), TikTok, LinkedIn, YouTube, Bluesky, Threads, Pinterest, Telegram, Google Business Profile. Each has its own page under [Networks](#networks).
 
 ## Platform-Specific Controls
 
@@ -215,7 +233,7 @@ When creating posts, you can pass platform-specific settings via the `controls` 
 |----------|----------|
 | **X (Twitter)** | `xRetweetUrl` |
 | **Instagram** | `instagramPublishType` (TIMELINE/STORY/REEL), `instagramTrialReelStrategy` (MANUAL/SS_PERFORMANCE — trial reel shown to non-followers; Reels only, no collaborators), `instagramPostToGrid`, `instagramCollaborators`, `instagramLocationId`/`instagramLocationName` (geotag from `search_places`), `instagramIsAiGenerated` (adds the "AI info" label; set at creation only) |
-| **Facebook** | `facebookContentType` (POST/REEL/STORY), `facebookAllowComments`, `facebookPrivacy`, `facebookCarouselMainLink`, `facebookCarouselShowEndCard`, `facebookReelsCollaborators`, `facebookTargetCountries` (ISO alpha-2, max 25), `facebookPlaceId`/`facebookPlaceName` (geotag from `search_places`), `facebookIsAiGenerated` (adds the "AI content" label; Reels and video Stories only, rejected on any other Facebook post; set at creation only) |
+| **Facebook** | `facebookContentType` (POST/REEL/STORY), `facebookCarouselMainLink`, `facebookCarouselShowEndCard`, `facebookReelsCollaborators`, `facebookTargetCountries` (ISO alpha-2, max 25), `facebookPlaceId`/`facebookPlaceName` (geotag from `search_places`), `facebookIsAiGenerated` (adds the "AI content" label; Reels and video Stories only, rejected on any other Facebook post; set at creation only) |
 | **TikTok** | `tiktokTitle` (photo posts, max 90 chars), `tiktokMusicSoundId`/`tiktokMusicSoundName` (Commercial Music Library sound from `list_tiktok_sounds`; photo, carousel and video posts — on video it plays at 50% volume over the original audio at 50%; exclusive with `tiktokAutoAddMusic`), `tiktokIsDraft` (finished in the TikTok app; TikTok drops a video draft's caption, hashtags and post settings), `tiktokAllowComments`, `tiktokAllowDuet`, `tiktokAllowStitch`, `tiktokBrandOrganic`, `tiktokBrandContent`, `tiktokAutoAddMusic` (photo/carousel posts), `tiktokIsAigc`, `tiktokPrivacy` (deprecated — don't rely on it to choose who sees a post; send a draft to post privately) |
 | **YouTube** | `youtubeTitle`, `youtubePrivacy` (PUBLIC/PRIVATE/UNLISTED), `youtubeTags`, `youtubeCategoryId`, `youtubeIsShort`, `youtubeMadeForKids`, `youtubeContainsSyntheticMedia` (altered/synthetic content disclosure; set at creation only), `youtubePlaylistId`, `youtubeThumbnailKey`, `youtubeLanguage` (BCP-47 code such as `en-GB` or `pt-BR`; sets the video language and the title and description language), `youtubeCaptionKey` (an uploaded `.srt`/`.vtt` file, added as the video's caption track in `youtubeLanguage`, which it requires) |
 | **Pinterest** | `pinterestBoardId` (required), `pinterestLink` |

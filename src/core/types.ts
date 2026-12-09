@@ -294,8 +294,6 @@ export interface PostControls {
   youtubeCaptionKey?: string;
   // Facebook
   facebookContentType?: 'POST' | 'REEL' | 'STORY';
-  facebookAllowComments?: boolean;
-  facebookPrivacy?: 'PUBLIC' | 'FRIENDS_OF_FRIENDS' | 'FRIENDS' | 'SELF';
   facebookCarouselMainLink?: string;
   facebookCarouselShowEndCard?: boolean;
   facebookReelsCollaborators?: string[];

@@ -201,10 +201,6 @@ const controlsSchema = (binding: Binding) =>
       ),
     // Facebook
     facebookContentType: z.enum(['POST', 'REEL', 'STORY']).optional(),
-    facebookAllowComments: z.boolean().optional(),
-    facebookPrivacy: z
-      .enum(['PUBLIC', 'FRIENDS_OF_FRIENDS', 'FRIENDS', 'SELF'])
-      .optional(),
     facebookCarouselMainLink: z.string().optional(),
     facebookCarouselShowEndCard: z.boolean().optional(),
     facebookReelsCollaborators: z.array(z.string()).optional(),

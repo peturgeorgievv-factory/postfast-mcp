@@ -15,6 +15,7 @@ tsconfig.json
 /dev.kiro/
 /lhm.plugin.json
 /assets/
+/docs/
 /plugins/
 /packages/
 .git/
