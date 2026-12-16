@@ -1,4 +1,4 @@
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import type { AuthInfo, CallToolResult, ScopeChallenge } from '@modelcontextprotocol/server';
 import { LOOPBACK_HOSTS } from './shared.js';
 
 /**
@@ -12,13 +12,29 @@ export interface SecurityScheme {
   scopes: string[];
 }
 
-/** What a host passes to answer a backend scope refusal with an OAuth challenge. */
+/**
+ * What a host passes to answer a call the token's scopes don't cover with an
+ * OAuth challenge. A backend scope refusal always becomes the challenge in
+ * the tool result's `_meta["mcp/www_authenticate"]`.
+ */
 export interface ScopeChallengeOptions {
   /** The host's RFC 9728 protected resource metadata URL. */
   resourceMetadataUrl: string;
+  /**
+   * Also check the token's scopes against the tool's before the call runs,
+   * and answer a call they don't cover with HTTP 403 and `WWW-Authenticate:
+   * Bearer error="insufficient_scope"`: the MCP authorization spec's step-up,
+   * for clients that re-authorize on it. The 403 asks for the token's scopes
+   * and the tool's, and takes its `resource_metadata` from
+   * `authInfo.resourceMetadataUrl`. Set it for the connections whose client
+   * handles the step-up: other clients may treat any 403 as a failed call.
+   */
+  stepUp?: boolean;
 }
 
-export interface InsufficientScopeOptions extends ScopeChallengeOptions {
+export interface InsufficientScopeOptions {
+  /** The host's RFC 9728 protected resource metadata URL. */
+  resourceMetadataUrl: string;
   /** The scopes the refused call needs. */
   scopes: readonly string[];
   /**
@@ -83,15 +99,7 @@ export function assertScopeChallengeOptions(options: ScopeChallengeOptions): voi
  */
 export function insufficientScopeResult(options: InsufficientScopeOptions): CallToolResult {
   assertScopeChallengeOptions(options);
-  // Scope values that could break the header are left out of it.
-  const scopes = options.scopes.filter(isHeaderSafe);
-  const granted = options.grantedScopes?.filter(isHeaderSafe);
-  const missing = granted ? scopes.filter((scope) => !granted.includes(scope)) : [];
-  const shown = missing.length ? missing : scopes;
-  const needed = shown.length
-    ? `the ${shown.join(', ')} permission${shown.length === 1 ? '' : 's'}`
-    : 'more permissions';
-  const requested = granted ? [...new Set([...granted, ...scopes])] : [];
+  const { needed, requested } = challengeScopes(options.scopes, options.grantedScopes);
   const params = [
     `resource_metadata="${options.resourceMetadataUrl}"`,
     'error="insufficient_scope"',
@@ -108,4 +116,46 @@ export function insufficientScopeResult(options: InsufficientScopeOptions): Call
     isError: true,
     _meta: { 'mcp/www_authenticate': [`Bearer ${params.join(', ')}`] },
   };
+}
+
+/**
+ * The step-up challenge for a call whose token lacks one of the tool's
+ * scopes: the token's scopes and the tool's, since a client that re-authorizes
+ * may not keep scopes it got in an earlier step-up. Undefined when the tool
+ * needs no scope, the request carries no token (the host's sign-in check
+ * answers that), the token's scopes are unknown, or it has every scope.
+ */
+export function stepUpChallenge(
+  scopes: readonly string[],
+  authInfo: AuthInfo | undefined,
+): ScopeChallenge | undefined {
+  const granted = authInfo?.scopes;
+  if (!scopes.length || !Array.isArray(granted) || scopes.every((scope) => granted.includes(scope))) {
+    return undefined;
+  }
+  const { needed, requested } = challengeScopes(scopes, granted);
+  const [first, ...rest] = requested;
+  return first === undefined
+    ? undefined
+    : { scopes: [first, ...rest], errorDescription: `This action needs ${needed}` };
+}
+
+/**
+ * What a challenge for `scopes` names: the missing ones in words, and the
+ * scope parameter (the granted scopes and the tool's, when the granted ones
+ * are known). Scope values that could break the header are left out of it.
+ */
+function challengeScopes(
+  scopes: readonly string[],
+  grantedScopes: readonly string[] | undefined,
+): { needed: string; requested: string[] } {
+  const wanted = scopes.filter(isHeaderSafe);
+  const granted = grantedScopes?.filter(isHeaderSafe);
+  const missing = granted ? wanted.filter((scope) => !granted.includes(scope)) : [];
+  const shown = missing.length ? missing : wanted;
+  const needed = shown.length
+    ? `the ${shown.join(', ')} permission${shown.length === 1 ? '' : 's'}`
+    : 'more permissions';
+  const requested = granted ? [...new Set([...granted, ...wanted])] : [];
+  return { needed, requested };
 }

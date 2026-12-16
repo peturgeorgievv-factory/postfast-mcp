@@ -41,7 +41,7 @@ const remoteWithoutSecret = (port) => buildTools({ binding: 'remote', withWorksp
 const stdioTools = (port) => buildTools({ binding: 'stdio', port });
 const tool = (tools, name) => tools.find((t) => t.name === name);
 const run = (port, name, args, ws) => tool(gatedTools(port), name).run(port, args, ws);
-const parse = (t, args) => z.object(t.inputSchema).safeParse(args);
+const parse = (t, args) => t.inputSchema.safeParse(args);
 
 /** The token's jti, which the reply tools send as the backend's idempotency key. */
 const jtiOf = (confirmToken) => confirmToken.split('.')[2];
@@ -242,7 +242,7 @@ test('each approval sends under its own idempotency key, the token\'s id', async
 
 test('one tool per operation: each comment tool takes only its own fields and carries its own hints', () => {
   const tools = gatedTools(recordingPort().port);
-  const keys = (name) => Object.keys(tool(tools, name).inputSchema).sort();
+  const keys = (name) => Object.keys(tool(tools, name).inputSchema.shape).sort();
   assert.deepEqual(keys('preview_comment_reply'), ['itemId', 'text', 'workspaceId']);
   assert.deepEqual(keys('reply_to_comment'), ['confirmToken', 'itemId', 'text', 'workspaceId']);
   assert.deepEqual(keys('preview_private_reply'), ['itemId', 'text', 'workspaceId']);
@@ -281,7 +281,7 @@ test('no hosted tool switches between operations with a parameter', () => {
     return json.enum ?? json.anyOf?.flatMap((s) => s.enum ?? []) ?? [];
   };
   for (const t of tools) {
-    for (const [field, schema] of Object.entries(t.inputSchema)) {
+    for (const [field, schema] of Object.entries(t.inputSchema.shape)) {
       // No field picks a comment operation: those are tools of their own.
       for (const value of ['REPLY', 'PRIVATE_REPLY', 'DELETE']) {
         assert.ok(!enumValues(schema).includes(value), `${t.name}.${field} offers ${value}`);
@@ -294,7 +294,7 @@ test('no hosted tool switches between operations with a parameter', () => {
       }
     }
   }
-  assert.deepEqual(enumValues(tool(tools, 'set_inbox_item_state').inputSchema.action), ['HIDE', 'UNHIDE']);
+  assert.deepEqual(enumValues(tool(tools, 'set_inbox_item_state').inputSchema.shape.action), ['HIDE', 'UNHIDE']);
   // Negative control: the check sees an operation enum when there is one.
   assert.ok(enumValues(z.enum(['REPLY', 'PRIVATE_REPLY', 'DELETE'])).includes('DELETE'));
   for (const surface of [tools, stdioTools(recordingPort().port)]) {
@@ -344,7 +344,7 @@ test('the remote binding is always gated: create_posts is held, set_inbox_item_s
 });
 
 test('without a secret the remote binding stays gated and leaves out only the six comment tools', () => {
-  const view = (tools) => tools.map((t) => [t.name, t.description, t.annotations, Object.keys(t.inputSchema)]);
+  const view = (tools) => tools.map((t) => [t.name, t.description, t.annotations, Object.keys(t.inputSchema.shape)]);
   const withSecret = gatedTools(recordingPort().port);
   const without = remoteWithoutSecret(recordingPort().port);
   assert.deepEqual(
@@ -450,7 +450,7 @@ test('remote tool text waits for the user before anything is published, sent, hi
     for (const pattern of patterns) assert.match(tool(tools, name).description, pattern, name);
   }
   assert.match(
-    tool(tools, 'generate_connect_link').inputSchema.sendEmail.description,
+    tool(tools, 'generate_connect_link').inputSchema.shape.sendEmail.description,
     /only when the user asks you to and gives the address/,
   );
   assert.doesNotMatch(tool(tools, 'approve_posts').description, /instead of approving it, and delete the old one/);
@@ -475,7 +475,7 @@ test('stdio keeps its own wording for the tools whose remote text asks for the y
   const tools = stdioTools(recordingPort().port);
   assert.match(tool(tools, 'delete_post').description, /does prevent it from publishing\. The deletion cannot be undone\.$/);
   assert.match(tool(tools, 'delete_posts').description, /listed once each\. The deletion cannot be undone\.$/);
-  assert.equal(tool(tools, 'generate_connect_link').inputSchema.sendEmail.description, 'Send the link via email');
+  assert.equal(tool(tools, 'generate_connect_link').inputSchema.shape.sendEmail.description, 'Send the link via email');
   assert.match(tool(tools, 'delete_webhook_endpoint').description, /Returns \{ ok: true \}\. The deletion cannot be undone\.$/);
   for (const name of ['delete_post', 'delete_posts', 'generate_connect_link', 'set_inbox_item_state', ...WEBHOOK_TOOLS]) {
     for (const phrase of ['say yes', 'only when the user asks', 'the user gave you']) {

@@ -1,5 +1,5 @@
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import type { ZodRawShape } from 'zod';
+import type { CallToolResult } from '@modelcontextprotocol/server';
+import type { ZodObject, ZodRawShape } from 'zod';
 import type { AppOptions } from './app.js';
 import type { BackendPort } from './backend-port.js';
 import type { SecurityScheme } from './scope-challenge.js';
@@ -98,7 +98,8 @@ export interface ResolvedTool {
   name: string;
   title: string;
   description: string;
-  inputSchema: ZodRawShape;
+  /** The tool's input as one zod object, with `workspaceId` when the host asked for it. */
+  inputSchema: ZodObject;
   annotations: ResolvedToolAnnotations;
   _meta?: Record<string, unknown>;
   icons?: ToolIcon[];

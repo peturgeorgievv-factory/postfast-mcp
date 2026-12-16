@@ -13,10 +13,10 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { ListToolsResultSchema, ToolSchema } from '@modelcontextprotocol/sdk/types.js';
+import { McpServer } from '@modelcontextprotocol/server';
+import { Client } from '@modelcontextprotocol/client';
+import { InMemoryTransport } from '@modelcontextprotocol/client';
+import { z } from 'zod';
 import { instructionsFor, registerCatalogTools } from '../dist/core/index.js';
 
 const MODES = ['stdio', 'remote'];
@@ -49,7 +49,8 @@ const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
 await server.connect(serverTransport);
 const client = new Client({ name: 'surface-snapshot', version: '0.0.0' });
 await client.connect(clientTransport);
-const ListedTools = ListToolsResultSchema.extend({ tools: ToolSchema.passthrough().array() });
+// Each tool as sent, with the fields the SDK client's Tool type drops (securitySchemes).
+const ListedTools = z.object({ tools: z.array(z.record(z.string(), z.unknown())) });
 const raw = {
   instructions: client.getInstructions(),
   ...(await client.request({ method: 'tools/list' }, ListedTools)),

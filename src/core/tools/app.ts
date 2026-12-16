@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import type { CallToolResult } from '@modelcontextprotocol/server';
 import { APP_ICON, appToolMeta, type AppOptions } from '../app.js';
 import type { AppActionArgs, AppPostArgs, BackendPort } from '../backend-port.js';
 import type { ToolDef } from '../tool-def.js';

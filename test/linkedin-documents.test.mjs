@@ -3,10 +3,9 @@
 // both bindings, against the built dist. Run with `npm test`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { z } from 'zod';
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { McpServer } from '@modelcontextprotocol/server';
+import { Client } from '@modelcontextprotocol/client';
+import { InMemoryTransport } from '@modelcontextprotocol/client';
 import {
   DOCUMENT_MIME_TYPES,
   buildTools,
@@ -45,7 +44,7 @@ const OPTIONS = {
 const UPLOAD_TOOLS = { stdio: ['upload_media', 'get_upload_urls'], remote: ['upload_media', 'upload_from_url'] };
 const EXTENSIONS = ['.pdf', '.doc', '.docx', '.ppt', '.pptx'];
 const tool = (tools, name) => tools.find((t) => t.name === name);
-const parse = (t, args) => z.object(t.inputSchema).safeParse(args);
+const parse = (t, args) => t.inputSchema.safeParse(args);
 const linkedinLine = (binding) => instructionsFor(binding).split('\n').filter((line) => line.startsWith('- LinkedIn: '));
 
 /** tools/list as a client receives it, through the SDK. */

@@ -6,10 +6,10 @@
 // Run with `npm test`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { ListToolsResultSchema, ToolSchema } from '@modelcontextprotocol/sdk/types.js';
+import { McpServer } from '@modelcontextprotocol/server';
+import { Client } from '@modelcontextprotocol/client';
+import { InMemoryTransport } from '@modelcontextprotocol/client';
+import { z } from 'zod';
 import {
   InsufficientScopeError,
   buildTools,
@@ -25,7 +25,8 @@ const APP = {
   domain: 'https://mcp.example.com',
   webAppUrl: 'https://app.example.com',
 };
-const ListedTools = ListToolsResultSchema.extend({ tools: ToolSchema.passthrough().array() });
+// Each tool as sent, with the fields the SDK client's Tool type drops (securitySchemes).
+const ListedTools = z.object({ tools: z.array(z.record(z.string(), z.unknown())) });
 
 /** The scopes the protected resource metadata advertises. */
 const ADVERTISED = [

@@ -42,7 +42,7 @@ Log in to [PostFast](https://app.postfa.st/dashboard), go to **API** in the side
 
 ### 2. Install
 
-Choose your preferred method:
+The server runs on Node.js 20 or later. Choose your preferred method:
 
 #### Claude Desktop (recommended)
 

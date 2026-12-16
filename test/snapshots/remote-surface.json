@@ -13,6 +13,7 @@
       "description": "List social media posts with optional filters for specific IDs, accounts, platform, status, and date range. Failed or missed posts carry a lastError { message, code }; codes include MISSED_DISCONNECTED (the account was disconnected when the post was due — reconnect, then retry) and MISSED_NOT_PUBLISHED (passed its scheduled time plus a 2h grace window without publishing). A published post's publishWarnings [{ step, code, message }] has one entry for each part of it that didn't go through (step FIRST_COMMENT, THUMBNAIL, CAPTIONS or PLAYLIST), with a message ready to show the user, and is [] when there is none; the post itself stays PUBLISHED. CAPTIONS and PLAYLIST entries are there when the post publishes, while FIRST_COMMENT and THUMBNAIL ones come later, usually within minutes, so read recent posts again later. Each post also carries platform (as in list_accounts; null when the post's account has since been removed from PostFast) and controls { threadsTopicTag, instagramPublishType, facebookContentType, tiktokIsDraft, youtubePrivacy }, each null when unset. Only the field for the post's own platform is meaningful: posts created through the API store every platform's defaults, so the other fields can be non-null.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "page": {
             "default": 0,
@@ -95,17 +96,13 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "title": "List Posts",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -132,6 +129,7 @@
       "description": "Create social media posts (batch up to 15), held for approval: nothing publishes until approve_posts sets them to APPROVED. Each post targets one social account (socialMediaId from list_accounts). SCHEDULED requires scheduledAt on every post; DRAFT must omit scheduledAt. Scheduling to a disconnected account (connectionStatus DISABLED in list_accounts) is rejected with HTTP 400 \"socialMediaDisconnected\" — pre-check connectionStatus before calling. Saving as DRAFT to a disconnected account is allowed. TikTok, Instagram, YouTube, and Pinterest require at least one media item EVEN FOR DRAFTS — attach media first (ask the user for an image/video, or generate+upload one, if none was provided). Google Business Profile accepts text-only posts, or one image and no video. A post carries at most 10 media items. Attach media via the key returned by upload_from_url / upload_media. A Threads post can carry one topic, set with controls.threadsTopicTag; like every control it applies to every post in the call, so put Threads posts with different topics in separate calls.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "posts": {
             "minItems": 1,
@@ -492,17 +490,13 @@
         },
         "required": [
           "posts"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Create Posts",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -529,6 +523,7 @@
       "description": "Approve posts so they publish at their scheduled time. This is the only way a post created with create_posts goes out, so show the user exactly what will be posted, where and when, and call this only after they say yes in the conversation, even if they asked you to post it. Can also set PENDING_APPROVAL, REJECTED or NEEDS_WORK. If its scheduled time passed more than 2 hours ago, don't approve it. Tell the user, and only if they agree, create it again with a new time and delete the old one.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "postIds": {
             "minItems": 1,
@@ -561,17 +556,13 @@
         "required": [
           "postIds",
           "approvalStatus"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Approve Posts",
         "readOnlyHint": false,
         "destructiveHint": true,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -598,6 +589,7 @@
       "description": "Delete a social media post by id. This removes the post from PostFast — its record, its schedule, and its stored media. It does NOT delete anything from the social platform: a post that has already published stays live there and must be removed on the platform itself. Deleting a SCHEDULED post that has not published yet does prevent it from publishing. Deleting can't be undone, so show the user which post (account, time, first line) and call this only after they say yes in the conversation.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "id": {
             "type": "string",
@@ -614,8 +606,7 @@
         },
         "required": [
           "id"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Delete Post",
@@ -623,9 +614,6 @@
         "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -652,6 +640,7 @@
       "description": "Fetch published posts with their latest performance metrics (impressions, reach, likes, comments, shares). Only returns published posts that have a platform post ID. LinkedIn personal accounts are excluded. Supported: Instagram, Facebook, TikTok, Threads, YouTube, LinkedIn (company pages), Pinterest (Business accounts). Metric counts are returned as strings. Pinterest extras include pin_clicks, outbound_clicks, saves_90d, save_rate_90d (saves are 90-day rolling because Pinterest API does not expose lifetime totals); video pins additionally surface mrc_views, views_10s, avg_watch_time, v50_watch_time, video_starts, quartile_95_views. Video posts also include normalized watch-time on latestMetric: avgWatchTimeSeconds, totalWatchTimeSeconds, videoViews (Facebook, Instagram Reels, YouTube, Pinterest, LinkedIn company pages, TikTok). Instagram posts also include on latestMetric: saveRate (saves / reach as a percentage, rounded to 2 decimals — on IG feed posts, reels, and carousels with metrics) and reelsSkipRate (Instagram Reels only — percentage of viewers who skipped the reel in the first 3 seconds, as reported by Instagram, rounded to 2 decimals; may be absent on low-view reels or until metrics refresh). TikTok also exposes total_time_watched, average_time_watched, and full_video_watched_rate in metric.extras.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "startDate": {
             "type": "string",
@@ -700,17 +689,13 @@
         "required": [
           "startDate",
           "endDate"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Get Post Analytics",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -737,6 +722,7 @@
       "description": "List all social media accounts connected to the workspace. Each account includes connectionStatus (CONNECTED or DISABLED) and disabledReason (null unless DISABLED), plus followerCount (latest stored snapshot, a string; absent for platforms without follower data), followerCountUpdatedAt, and inboxCapable (whether the account can appear in the social inbox, i.e. comment ingestion is supported). A DISABLED account will not publish until the user reconnects it — pre-check before scheduling. For a follower trend over time, use get_follower_history.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "workspaceId": {
             "description": "Target workspace id (from list_workspaces). Omit to use the connection's default workspace.",
@@ -744,17 +730,13 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "title": "List Accounts",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -781,6 +763,7 @@
       "description": "List Pinterest boards for a connected Pinterest account (pass its socialMediaId). Use a returned board’s boardId field as controls.pinterestBoardId in create_posts.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "socialMediaId": {
             "type": "string",
@@ -797,17 +780,13 @@
         },
         "required": [
           "socialMediaId"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "List Pinterest Boards",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -834,6 +813,7 @@
       "description": "List YouTube playlists for a connected YouTube account (pass its socialMediaId). Use a returned playlist’s playlistId field as controls.youtubePlaylistId in create_posts.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "socialMediaId": {
             "type": "string",
@@ -850,17 +830,13 @@
         },
         "required": [
           "socialMediaId"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "List YouTube Playlists",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -887,6 +863,7 @@
       "description": "List Google Business Profile locations for a connected GBP account (pass its socialMediaId). Use a returned location’s locationId field as controls.gbpLocationId in create_posts.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "socialMediaId": {
             "type": "string",
@@ -903,17 +880,13 @@
         },
         "required": [
           "socialMediaId"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "List Google Business Profile Locations",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -940,6 +913,7 @@
       "description": "Daily follower-count snapshots for one connected account (pass its socialMediaId from list_accounts). Returns currentFollowerCount, delta (current − first snapshot in range), trackingStartedAt (when PostFast began recording this account), and a series of { capturedAt, followerCount } points. All counts are strings (bigint); currentFollowerCount, delta, and trackingStartedAt may be absent until the account has its first snapshot. Optional from/to bound the range (ISO 8601; default last 90 days, capped at 365). Snapshots are forward-only — no data before trackingStartedAt. Coverage: Facebook Pages, Instagram, YouTube, Pinterest, Threads, Bluesky, Telegram, LinkedIn company pages, and TikTok. Not available: X, personal Facebook.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "socialMediaId": {
             "type": "string",
@@ -964,17 +938,13 @@
         },
         "required": [
           "socialMediaId"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Get Follower History",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -1001,6 +971,7 @@
       "description": "Search for a place to geotag a post. Pass free text (min 2 chars, e.g. a venue name or address); returns matching places, each with an id that works as BOTH controls.facebookPlaceId (Facebook feed posts) and controls.instagramLocationId (Instagram single-media posts). Only Facebook Pages that carry location data are returned.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "query": {
             "type": "string",
@@ -1016,17 +987,13 @@
         },
         "required": [
           "query"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Search Places",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -1053,6 +1020,7 @@
       "description": "Generate a shareable link for external clients to connect their social accounts to the workspace. Can be scoped to specific platforms and return the user to your own app when done. A one-platform link that your own product opens can skip the PostFast connect page (skipConnectPage). Email the link (sendEmail) only when the user asks you to and gives the address.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "expiryDays": {
             "default": 7,
@@ -1113,17 +1081,13 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "title": "Generate Connect Link",
         "readOnlyHint": false,
         "destructiveHint": true,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -1150,17 +1114,14 @@
       "description": "List the workspaces this connection can act in. Use a workspace id as the optional workspaceId argument on other tools to operate across multiple workspaces (the default workspace is used when omitted).",
       "inputSchema": {
         "type": "object",
-        "properties": {},
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {}
       },
       "annotations": {
         "title": "List Workspaces",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -1183,6 +1144,7 @@
       "description": "Fetch media from a public https URL and store it for use in create_posts. Returns { media_id, type }; pass an IMAGE or VIDEO media_id as a mediaItems[].key. A CAPTION media_id (an .srt or .vtt caption file) goes in controls.youtubeCaptionKey, never in mediaItems. A DOCUMENT media_id (a PDF, Word or PowerPoint file) goes in controls.linkedinAttachmentKey, never in mediaItems. Use this when the media is already at a public https URL, such as a CDN or hosted image. Redirects are followed (each hop is SSRF-validated); the URL must be public https and within the size limit. For a caption file or a document, link to the file itself; a share page doesn't work. Supported types: image/jpeg, image/png, image/gif, image/webp, video/mp4, video/webm, video/quicktime; for caption files application/x-subrip (.srt) and text/vtt (.vtt); for LinkedIn documents application/pdf (.pdf), application/msword (.doc), application/vnd.openxmlformats-officedocument.wordprocessingml.document (.docx), application/vnd.ms-powerpoint (.ppt) and application/vnd.openxmlformats-officedocument.presentationml.presentation (.pptx).",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "sourceUrl": {
             "type": "string",
@@ -1202,17 +1164,13 @@
         },
         "required": [
           "sourceUrl"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Upload Media From URL",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -1239,6 +1197,7 @@
       "description": "Upload an image, video, caption file or document for use in create_posts. If the media is already at a public https URL, use upload_from_url instead. If the user attached or generated the file in this conversation and your app passes files to tools, pass it as `file`; the app fills it in. Otherwise pass the file's bytes as base64 in `data` with its MIME type in `contentType`. Only if you can do neither, ask the user for a public https link and use upload_from_url. Returns { media_id, type }; use an IMAGE or VIDEO media_id as a mediaItems[].key. A CAPTION media_id (an .srt or .vtt caption file) goes in controls.youtubeCaptionKey, never in mediaItems. A DOCUMENT media_id (a PDF, Word or PowerPoint file) goes in controls.linkedinAttachmentKey, never in mediaItems. Supported types: image/jpeg, image/png, image/gif, image/webp, video/mp4, video/webm, video/quicktime; for caption files application/x-subrip (.srt) and text/vtt (.vtt); for LinkedIn documents application/pdf (.pdf), application/msword (.doc), application/vnd.openxmlformats-officedocument.wordprocessingml.document (.docx), application/vnd.ms-powerpoint (.ppt) and application/vnd.openxmlformats-officedocument.presentationml.presentation (.pptx).",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "file": {
             "description": "The file the user attached or generated in this conversation, for apps that pass files to tools; the app fills it in. If yours doesn't, leave this empty and use data + contentType.",
@@ -1278,17 +1237,13 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "title": "Upload Media",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "openai/fileParams": [
@@ -1318,6 +1273,7 @@
       "description": "List comment conversations from the social inbox — comments on your connected accounts' posts, grouped per post, newest activity first. Covers TikTok, Instagram, Facebook Pages, and Threads; an account's inboxCapable flag (from list_accounts) tells you whether comments can flow for it today. Comments arrive within seconds of being posted and only from connect/launch onward (no history backfill). Each conversation carries a server-computed reply capability — canReply, maxReplyLength, windowState, disabledReason — plus unreadCount, status (OPEN | SNOOZED | CLOSED), and assignedToUserId. ALWAYS derive whether and how long you can reply from those fields; never assume platform rules. postPreview carries the post's caption and, when available, its public permalink — use the permalink to link the user to the post on the platform (null on Instagram for now).",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "page": {
             "default": 0,
@@ -1390,17 +1346,13 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "title": "List Inbox Conversations",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -1427,6 +1379,7 @@
       "description": "Fetch one inbox conversation by id, including its server-computed reply capability (canReply, maxReplyLength, windowState, disabledReason) — derive reply ability from these fields, never from hardcoded platform rules. postPreview carries the post's caption and, when available, its public permalink — use the permalink to link the user to the post on the platform (null on Instagram for now). Returns null when the conversation does not exist in the workspace.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "id": {
             "type": "string",
@@ -1443,17 +1396,13 @@
         },
         "required": [
           "id"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Get Inbox Conversation",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -1480,6 +1429,7 @@
       "description": "List the items of one inbox conversation — the comments and the replies sent to them — oldest first by default (order=DESC for newest first). Items carry direction (INBOUND | OUTBOUND), state (VISIBLE | HIDDEN | DELETED), author info, and on Instagram comments canPrivateReply (eligibility for a private reply through preview_private_reply and send_private_reply). Replies sent from PostFast appear exactly once — no duplicates when the platform reports them back.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "conversationId": {
             "type": "string",
@@ -1518,17 +1468,13 @@
         },
         "required": [
           "conversationId"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "List Inbox Items",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -1555,6 +1501,7 @@
       "description": "Total unread comment count across all inbox conversations in the workspace (the sum of per-conversation unreadCount). Use mark_inbox_conversation_read after presenting a conversation to the user.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "workspaceId": {
             "description": "Target workspace id (from list_workspaces). Omit to use the connection's default workspace.",
@@ -1562,17 +1509,13 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "title": "Get Inbox Unread Count",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -1599,6 +1542,7 @@
       "description": "Hide a comment from the public on the platform (HIDE) or restore it (UNHIDE). Works on TikTok, Instagram, Facebook and Threads and can be reversed. To delete a comment permanently, use preview_comment_deletion, then delete_comment. State changes made on the platform itself sync back to the inbox automatically. Hide or unhide a comment only when the user asks.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "itemId": {
             "type": "string",
@@ -1624,8 +1568,7 @@
         "required": [
           "itemId",
           "action"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Moderate Inbox Comment",
@@ -1633,9 +1576,6 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -1662,6 +1602,7 @@
       "description": "Mark one conversation read (zeroes its unreadCount). Do this after presenting a conversation's comments to the user. Internal to PostFast — nothing changes on the platform.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "conversationId": {
             "type": "string",
@@ -1678,17 +1619,13 @@
         },
         "required": [
           "conversationId"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Mark Inbox Conversation Read",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -1715,6 +1652,7 @@
       "description": "Triage a conversation: set its status to OPEN, SNOOZED, or CLOSED. Internal to PostFast — nothing changes on the platform.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "conversationId": {
             "type": "string",
@@ -1741,17 +1679,13 @@
         "required": [
           "conversationId",
           "status"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Set Inbox Conversation Status",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -1778,6 +1712,7 @@
       "description": "Assign a conversation to a workspace member for follow-up, or omit assigneeUserId to unassign. The assignee must be a member of the workspace (inbox.assigneeNotMember otherwise). Internal to PostFast — nothing changes on the platform.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "conversationId": {
             "type": "string",
@@ -1800,17 +1735,13 @@
         },
         "required": [
           "conversationId"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Assign Inbox Conversation",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -1837,6 +1768,7 @@
       "description": "List trending pre-cleared Commercial Music Library tracks for a connected TikTok account. Returns up to 100 trending sounds with musicSoundId, name, artist, duration, and preview/thumbnail URLs. Pass a musicSoundId to create_posts as tiktokMusicSoundId to attach that sound to a TikTok photo, carousel or video post. genre takes raw TikTok values like 'POP', 'HIP_HOP/RAP', 'R&B/SOUL', 'K-POP' (invalid values return the full valid list in the error). The list rotates daily — fetch fresh rather than reusing old ids for display. An unknown countryCode returns an empty list. If the API returns tiktokMusic.requiresBusinessApi, the TikTok account needs a one-time reconnect.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "socialMediaId": {
             "type": "string",
@@ -1873,17 +1805,13 @@
         },
         "required": [
           "socialMediaId"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "List TikTok Sounds",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -1910,6 +1838,7 @@
       "description": "Preview a public reply to a comment WITHOUT sending it. Pass the comment item's id (from list_inbox_items, not the conversation id) and the reply text, after checking the conversation's canReply and maxReplyLength. Returns a preview and a confirmToken; nothing reaches the platform. Then show the user which comment it is (its author and text) and the exact reply, and wait for their yes in the conversation before calling reply_to_comment, even if they already told you what to write. A reply on Threads can't be removed through PostFast afterwards, so say so in the preview.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "itemId": {
             "type": "string",
@@ -1932,17 +1861,13 @@
         "required": [
           "itemId",
           "text"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Preview Comment Reply",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -1965,6 +1890,7 @@
       "description": "Post a public reply under a comment, exactly as previewed with preview_comment_reply. Pass its confirmToken with the same itemId and text (and workspaceId, if you used one); anything different is rejected. Call it only after the user has seen the preview and said yes in the conversation. Replies on Threads can't be removed through PostFast. A token expires 15 minutes after the preview and works once. Failures return inbox.* codes (for example replyTooLong, replyNotSupported, rateLimited).",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "confirmToken": {
             "type": "string",
@@ -1993,8 +1919,7 @@
           "confirmToken",
           "itemId",
           "text"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Reply to Comment",
@@ -2002,9 +1927,6 @@
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -2031,6 +1953,7 @@
       "description": "Instagram only: preview a private reply to a comment WITHOUT sending it. It arrives in the commenter's direct messages (possibly in their message requests) and is allowed once per comment, within 7 days of the comment, up to 1,000 bytes; check the comment item's canPrivateReply first (from list_inbox_items). Returns a preview and a confirmToken; nothing is sent. Then show the user which comment it is (its author and text) and the exact message, and wait for their yes in the conversation before calling send_private_reply, even if they already told you what to write.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "itemId": {
             "type": "string",
@@ -2053,17 +1976,13 @@
         "required": [
           "itemId",
           "text"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Preview Instagram Private Reply",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -2086,6 +2005,7 @@
       "description": "Instagram only: send a private reply to a comment, exactly as previewed with preview_private_reply. Pass its confirmToken with the same itemId and text (and workspaceId, if you used one); anything different is rejected. Call it only after the user has seen the preview and said yes in the conversation. A private reply can't be unsent, and a comment takes only one: a second fails with inbox.privateReplyAlreadySent. A token expires 15 minutes after the preview and works once. Other failures include privateReplyWindowExpired and privateReplyNotSupported.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "confirmToken": {
             "type": "string",
@@ -2114,8 +2034,7 @@
           "confirmToken",
           "itemId",
           "text"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Send Instagram Private Reply",
@@ -2123,9 +2042,6 @@
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -2152,6 +2068,7 @@
       "description": "Preview deleting a comment WITHOUT deleting it. Deleting removes the comment from the platform for good; Threads doesn't support it, so offer to hide the comment with set_inbox_item_state instead. Returns a preview and a confirmToken; nothing changes. Then show the user which comment it is (its author and text) and that it will be deleted permanently, and wait for their yes in the conversation before calling delete_comment.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "itemId": {
             "type": "string",
@@ -2168,17 +2085,13 @@
         },
         "required": [
           "itemId"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Preview Comment Deletion",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -2201,6 +2114,7 @@
       "description": "Delete a comment from the platform for good, exactly as previewed with preview_comment_deletion. Pass its confirmToken with the same itemId (and workspaceId, if you used one); anything different is rejected. Call it only after the user has seen the preview and said yes in the conversation. Deleting can't be undone. A token expires 15 minutes after the preview and works once. Failures return inbox.* codes (for example deleteNotSupported on Threads).",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "confirmToken": {
             "type": "string",
@@ -2223,8 +2137,7 @@
         "required": [
           "confirmToken",
           "itemId"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Delete Comment",
@@ -2232,9 +2145,6 @@
         "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -2261,6 +2171,7 @@
       "description": "Delete several social media posts by id in one call (up to 100; use delete_post for a single post). This removes each post from PostFast — its record, its schedule, and its stored media. It does NOT delete anything from the social platform: a post that has already published stays live there and must be removed on the platform itself. Deleting a SCHEDULED post that has not published yet does prevent it from publishing. Returns { deletedIds, notFoundIds }; notFoundIds are the ids that don't exist in this workspace, listed once each. Deleting can't be undone, so show the user every post you are about to delete (account, time, first line) and call this only after they say yes in the conversation.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "ids": {
             "minItems": 1,
@@ -2282,8 +2193,7 @@
         },
         "required": [
           "ids"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Delete Posts",
@@ -2291,9 +2201,6 @@
         "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -2320,6 +2227,7 @@
       "description": "List the workspace's webhook endpoints: the URLs where PostFast sends a signed JSON event when a post publishes or fails for good, or when an account connects or disconnects. Oldest first, turned-off ones included. Each has id, url, events, description, active, disabledReason (GONE: its receiver answered 410 Gone; FAILING: its deliveries failed for five days and the workspace owner was emailed; null while it is active, or when a user turned it off), lastSuccessAt and lastFailureAt. The signing secret is never listed: create_webhook_endpoint returns it once. To see what was sent and how the receiver answered, use list_webhook_deliveries. Only workspace admins can use this tool; for anyone else it fails with webhook.forbidden, which reconnecting doesn't fix.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "workspaceId": {
             "description": "Target workspace id (from list_workspaces). Omit to use the connection's default workspace.",
@@ -2327,17 +2235,13 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "title": "List Webhook Endpoints",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -2364,6 +2268,7 @@
       "description": "Fetch one webhook endpoint by id, with the fields list_webhook_endpoints gives (never the signing secret). An id that isn't in this workspace, or was deleted, fails with webhook.notFound. Only workspace admins can use this tool; for anyone else it fails with webhook.forbidden, which reconnecting doesn't fix.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "id": {
             "type": "string",
@@ -2380,17 +2285,13 @@
         },
         "required": [
           "id"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Get Webhook Endpoint",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -2417,6 +2318,7 @@
       "description": "Register a webhook endpoint: a URL where PostFast sends a signed JSON POST for every event of the chosen types, { id, type, timestamp, workspaceId, data }, where data.post is a post as list_posts returns it and data.account an account as list_accounts returns it. The endpoint gets these events from the whole workspace, for every account; a receiver that wants one account checks data.post.socialMediaId (or data.post.platform) or data.account.id. A workspace can have 5 active endpoints (turned-off ones don't count); one more fails with webhook.limitReached. The answer is the endpoint plus secret (whsec_…), shown this once: PostFast never returns it again, so give it to the user and tell them to store it in their receiver now (if it is lost, delete the endpoint and create a new one). The receiver checks every delivery with it as Standard Webhooks specifies: the webhook-id, webhook-timestamp and webhook-signature headers, verified over the raw request body; a Standard Webhooks library such as standardwebhooks does this. A delivery counts when the receiver answers 2xx within 15 seconds; redirects are not followed. Anything else is retried up to 7 more times over about a day (after 5 s, 5 min, 30 min, 2 h, 4 h, 6 h and 7 h). A 410 Gone answer turns the endpoint off at once, and five days of failures with no success turn it off and email the workspace owner. An event can arrive twice and events can arrive out of order, so the receiver should skip an id it has already handled. Offer test_webhook_endpoint to check the receiver. Use only a URL the user gave you. From then on every such event, with its post or account data, goes to that URL, so show the user the URL and the event types and call this only after they say yes in the conversation. Only workspace admins can use this tool; for anyone else it fails with webhook.forbidden, which reconnecting doesn't fix.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "url": {
             "type": "string",
@@ -2454,8 +2356,7 @@
         "required": [
           "url",
           "events"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Create Webhook Endpoint",
@@ -2463,9 +2364,6 @@
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -2492,6 +2390,7 @@
       "description": "Change a webhook endpoint: its url, events or description, or turn it off (active false) or back on (active true). Fields you omit keep their value; description null removes the description. A new url follows the rules of create_webhook_endpoint, keeps the same signing secret, and starts the endpoint's failure count afresh. active true turns an endpoint back on, whether PostFast turned it off (disabledReason GONE or FAILING) or a user did, and resets its failure count; it fails with webhook.limitReached when the workspace already has 5 active endpoints. Events that happen while an endpoint is off are never sent to it, not even after it is turned back on. An id that isn't in this workspace fails with webhook.notFound. Returns the updated endpoint. A new url must be one the user gave you. Show the user what will change and call this only after they say yes in the conversation. Only workspace admins can use this tool; for anyone else it fails with webhook.forbidden, which reconnecting doesn't fix.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "id": {
             "type": "string",
@@ -2545,8 +2444,7 @@
         },
         "required": [
           "id"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Update Webhook Endpoint",
@@ -2554,9 +2452,6 @@
         "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -2583,6 +2478,7 @@
       "description": "Delete a webhook endpoint by id. PostFast stops sending to it at once: deliveries still waiting are dropped, and its delivery log and signing secret are deleted with it. To pause an endpoint instead, set active false with update_webhook_endpoint. An id that isn't in this workspace fails with webhook.notFound. Returns { ok: true }. Deleting can't be undone, so show the user which endpoint (its url and description) and call this only after they say yes in the conversation. Only workspace admins can use this tool; for anyone else it fails with webhook.forbidden, which reconnecting doesn't fix.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "id": {
             "type": "string",
@@ -2599,8 +2495,7 @@
         },
         "required": [
           "id"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Delete Webhook Endpoint",
@@ -2608,9 +2503,6 @@
         "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -2637,6 +2529,7 @@
       "description": "Send one signed test delivery to a webhook endpoint now and report how its receiver answered: { eventId, type, delivered, statusCode, latencyMs, error }. It waits up to 15 seconds for the receiver, and the call succeeds even when the receiver failed, so read delivered, statusCode and error (null when delivered; otherwise timeout, connection, tls, redirect, http_4xx, http_5xx, gone, blocked_address, payload_too_large, or internal, which is PostFast's own failure). Without sampleEvent it sends a webhook.test event, whose data is { webhook: { id, url }, message }. With sampleEvent it sends a fixed sample of that event type, built exactly like a real one so the receiver can be set up before any real event happens: ids of zeros, platform X, the post text \"Sample post from PostFast\" or the account @sample, and no real post or account data. A test counts like any delivery: it shows in list_webhook_deliveries, a failure adds to the endpoint's failure count, and a 410 Gone answer turns the endpoint off. webhook.disabled means PostFast has webhooks switched off for now, not that this endpoint is off. The receiver may act on a test as on a real event, so send one only when the user asks. Only workspace admins can use this tool; for anyone else it fails with webhook.forbidden, which reconnecting doesn't fix.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "id": {
             "type": "string",
@@ -2663,8 +2556,7 @@
         },
         "required": [
           "id"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "Test Webhook Endpoint",
@@ -2672,9 +2564,6 @@
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [
@@ -2701,6 +2590,7 @@
       "description": "List a webhook endpoint's delivery log, newest first: every delivery to it from the last 30 days, with how the receiver answered. Use it to find out why an event did or didn't arrive. Each row has eventId (evt_…, the webhook-id header the receiver got), eventType, resourceId (the post id for post events, the account id for account events, the endpoint id for webhook.test, null for a sample), status, attempts (each with n, at, statusCode, latencyMs and error), lastStatusCode, lastErrorCode, nextAttemptAt, completedAt and payload (the body exactly as sent). status is SUCCEEDED, FAILED (every attempt failed, the receiver answered 410 Gone, or the event was too large to send), PENDING (still being delivered: a nextAttemptAt in the future means a retry is scheduled, up to 8 attempts over about a day) or SKIPPED (not sent because the endpoint was off when the delivery came due, possibly after failed attempts; while an endpoint is off, its PENDING rows end this way unless it is turned back on before they come due). Error codes: timeout, connection, tls, redirect (redirects are not followed), http_4xx, http_5xx, gone (410), blocked_address (PostFast refused to connect because the hostname resolved to a private address), exhausted, payload_too_large (the event was too large to send) and internal (PostFast's own failure, not the receiver's). Only the receiver's status code is kept, never its response body. totalCount and pageInfo.hasNextPage are filled only when getCount is true, so ask for it on the first page; without it, a full page may have more after it. An id that isn't in this workspace, or was deleted, gives an empty page rather than an error; get_webhook_endpoint tells whether it exists. Only workspace admins can use this tool; for anyone else it fails with webhook.forbidden, which reconnecting doesn't fix.",
       "inputSchema": {
         "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "endpointId": {
             "type": "string",
@@ -2735,17 +2625,13 @@
         },
         "required": [
           "endpointId"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "title": "List Webhook Deliveries",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "_meta": {
         "securitySchemes": [

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { CatalogServer } from './catalog-server.js';
 // Type-only: a dev dependency that checks the `_meta` shapes below at build
 // time and is bundled into the view; nothing imports it at runtime.
 import type {
@@ -116,7 +116,7 @@ export function appViewHtml(): string {
 }
 
 /** Registers the view as the app's UI resource. */
-export function registerAppResource(server: McpServer, app: AppOptions): void {
+export function registerAppResource(server: CatalogServer, app: AppOptions): void {
   const text = appViewHtml();
   const _meta = appResourceMeta(app);
   server.registerResource(

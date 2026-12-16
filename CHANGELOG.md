@@ -1,5 +1,18 @@
 # postfast-mcp
 
+## 0.18.0
+
+### Minor Changes
+
+- The stdio server and `postfast-mcp/core` move to MCP SDK v2 (`@modelcontextprotocol/server`), which needs Node 20 or later (`engines` and the `.mcpb`). The stdio server serves through `serveStdio`, so it answers protocol revision 2026-07-28 as well as the 2025 handshake. On both bindings every tool's input schema now names JSON Schema 2020-12 instead of draft-07, and tools no longer carry an `execution` field, which only stated the default (no task support); descriptions, input fields and server instructions are unchanged.
+
+  For hosts, `registerCatalogTools()` now takes an SDK v2 `McpServer` (the structural `CatalogServer` type, which a server from the SDK's ESM or CommonJS build fits without a cast); an SDK v1 server no longer fits. Tool inputs are registered as zod objects (`ResolvedTool.inputSchema`), icons through `registerTool`, and each remote tool's top-level `securitySchemes` through `tools/list` middleware. Tools read the token from `ctx.http.authInfo`.
+
+  New for the hosted binding:
+
+  - `remoteSkillFiles()` and `REMOTE_SKILLS_CACHE_HINT`: the five skills of the directory plugin (get-started, manage-comments, performance-report, repurpose-content and schedule-posts), built into `dist/remote-skills`, for a host to serve through the MCP Skills extension (`io.modelcontextprotocol/skills`) on revision 2026-07-28: `SkillsExtension.load(memorySkillFiles(remoteSkillFiles()), { strict: true, cacheHint: REMOTE_SKILLS_CACHE_HINT })`, attached to each server built for that revision.
+  - `scopeChallenge.stepUp`: a call whose token lacks one of the tool's scopes is answered before it runs with HTTP 403 and `WWW-Authenticate: Bearer error="insufficient_scope"`, naming the token's scopes and the tool's, with `resource_metadata` from `authInfo.resourceMetadataUrl`: the MCP authorization spec's step-up, for connections whose client re-authorizes on it. A backend scope refusal still becomes the challenge in the tool result's `_meta["mcp/www_authenticate"]`, and both forms take the scopes from the tool's `scopes`.
+
 ## 0.17.2
 
 ### Patch Changes

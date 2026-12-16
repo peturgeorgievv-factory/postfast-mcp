@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { McpServer } from '@modelcontextprotocol/server';
+import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { registerCatalogTools } from '../core/build-tools.js';
 import { instructionsFor } from '../core/instructions.js';
 import { MISSING_API_KEY_MESSAGE, RestAdapter, hasApiKey } from './rest-adapter.js';
@@ -13,15 +13,17 @@ if (!hasApiKey()) {
   console.error(MISSING_API_KEY_MESSAGE);
   process.exitCode = 1;
 } else {
-  const server = new McpServer(
-    {
-      name: 'postfast',
-      version: '0.17.2',
-    },
-    { instructions: instructionsFor('stdio') },
-  );
-
-  registerCatalogTools(server, { binding: 'stdio', port: new RestAdapter() });
-
-  await server.connect(new StdioServerTransport());
+  const port = new RestAdapter();
+  // serveStdio answers both the 2026-07-28 opening and the 2025 handshake from this factory.
+  serveStdio(() => {
+    const server = new McpServer(
+      {
+        name: 'postfast',
+        version: '0.18.0',
+      },
+      { instructions: instructionsFor('stdio') },
+    );
+    registerCatalogTools(server, { binding: 'stdio', port });
+    return server;
+  });
 }

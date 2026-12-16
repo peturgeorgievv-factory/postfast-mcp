@@ -52,13 +52,13 @@ const SURFACES = {
     }),
 };
 const tool = (tools, name) => tools.find((t) => t.name === name);
-const parse = (t, args) => z.object(t.inputSchema).safeParse(args);
+const parse = (t, args) => t.inputSchema.safeParse(args);
 const hints = ({ title: _title, ...rest }) => rest;
-const fieldText = (t, field) => t.inputSchema[field].description;
+const fieldText = (t, field) => t.inputSchema.shape[field].description;
 
 /** Every description in a tool: its own and its fields', as clients receive them. */
 function texts(t) {
-  const json = z.toJSONSchema(z.object(t.inputSchema), { io: 'input', unrepresentable: 'any' });
+  const json = z.toJSONSchema(t.inputSchema, { io: 'input', unrepresentable: 'any' });
   const found = [t.description];
   const walk = (node) => {
     if (Array.isArray(node)) node.forEach(walk);
@@ -296,7 +296,7 @@ for (const [binding, build] of Object.entries(SURFACES)) {
     } finally {
       console.error = original;
     }
-    const view = (tools) => tools.map((t) => [t.name, t.description, t.annotations, Object.keys(t.inputSchema)]);
+    const view = (tools) => tools.map((t) => [t.name, t.description, t.annotations, Object.keys(t.inputSchema.shape)]);
     assert.deepEqual(view(older), view(full.filter((t) => !NAMES.includes(t.name))));
     assert.deepEqual(view(partial), view(full.filter((t) => t.name !== 'list_webhook_deliveries')));
     // One line per skipped tool: the seven for the older port, then the one for the partial port.

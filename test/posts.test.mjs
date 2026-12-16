@@ -2,7 +2,6 @@
 // exercised against the built dist. Run with `npm test`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { z } from 'zod';
 import { buildTools } from '../dist/core/index.js';
 
 const WS = '33333333-3333-4333-8333-333333333333';
@@ -39,7 +38,7 @@ const SURFACES = {
     }),
 };
 const tool = (tools, name) => tools.find((t) => t.name === name);
-const parse = (t, args) => z.object(t.inputSchema).safeParse(args);
+const parse = (t, args) => t.inputSchema.safeParse(args);
 const hints = ({ title: _title, ...rest }) => rest;
 
 for (const [binding, build] of Object.entries(SURFACES)) {
@@ -107,7 +106,7 @@ for (const [binding, build] of Object.entries(SURFACES)) {
     } finally {
       console.error = original;
     }
-    const view = (tools) => tools.map((t) => [t.name, t.description, t.annotations, Object.keys(t.inputSchema)]);
+    const view = (tools) => tools.map((t) => [t.name, t.description, t.annotations, Object.keys(t.inputSchema.shape)]);
     assert.deepEqual(view(older), view(full.filter((t) => t.name !== 'delete_posts')));
     assert.deepEqual(logged, [
       '[postfast-mcp/core] skipping tool "delete_posts": the backend port does not implement deletePosts() yet (older adapter, newer catalog)',

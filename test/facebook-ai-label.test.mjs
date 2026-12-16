@@ -3,10 +3,9 @@
 // bindings, against the built dist. Run with `npm test`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { z } from 'zod';
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { McpServer } from '@modelcontextprotocol/server';
+import { Client } from '@modelcontextprotocol/client';
+import { InMemoryTransport } from '@modelcontextprotocol/client';
 import { buildTools, registerCatalogTools } from '../dist/core/index.js';
 
 const ACCOUNT = '11111111-1111-4111-8111-111111111111';
@@ -36,7 +35,7 @@ const OPTIONS = {
   remote: { binding: 'remote', withWorkspaceField: true, confirmGate: { secret: SECRET } },
 };
 const tool = (tools, name) => tools.find((t) => t.name === name);
-const parse = (t, args) => z.object(t.inputSchema).safeParse(args);
+const parse = (t, args) => t.inputSchema.safeParse(args);
 
 /** tools/list as a client receives it, through the SDK. */
 async function listed(binding) {

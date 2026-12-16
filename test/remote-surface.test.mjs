@@ -7,8 +7,8 @@
 //   UPDATE_SNAPSHOT=1 npm test    # then review the diff of test/snapshots/
 //
 // tools/list is read with a schema that keeps fields the SDK's own Tool type
-// doesn't know (securitySchemes), in the order the client's listTools() gives
-// the rest. The render uses this repo's locked SDK and zod, so bumping either
+// doesn't know (securitySchemes), in the order the server sends them. The
+// render uses this repo's locked SDK and zod, so bumping either
 // can change the snapshot without a catalogue change (zod renders its email
 // pattern differently between minors, for one): review those diffs the same
 // way. The stdio surface is checked against the published package with
@@ -16,14 +16,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { ListToolsResultSchema, ToolSchema } from '@modelcontextprotocol/sdk/types.js';
+import { McpServer } from '@modelcontextprotocol/server';
+import { Client } from '@modelcontextprotocol/client';
+import { InMemoryTransport } from '@modelcontextprotocol/client';
+import { z } from 'zod';
 import { instructionsFor, registerCatalogTools } from '../dist/core/index.js';
 
 const SNAPSHOT = new URL('./snapshots/remote-surface.json', import.meta.url);
-const ListedTools = ListToolsResultSchema.extend({ tools: ToolSchema.passthrough().array() });
+// Each tool as sent, with the fields the SDK client's Tool type drops (securitySchemes).
+const ListedTools = z.object({ tools: z.array(z.record(z.string(), z.unknown())) });
 
 async function renderRemote() {
   // Every port method exists, so no tool is skipped; none is called.

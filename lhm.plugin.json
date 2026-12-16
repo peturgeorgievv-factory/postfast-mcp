@@ -1,7 +1,7 @@
 {
   "identifier": "peturgeorgievv-factory-postfast-mcp",
   "name": "PostFast",
-  "version": "0.17.2",
+  "version": "0.18.0",
   "description": "Schedule and manage social media posts with PostFast on Instagram, TikTok, Facebook, YouTube, LinkedIn, X, Threads, Pinterest, Bluesky, Telegram and Google Business Profile, answer comments on Instagram, Facebook, TikTok and Threads, and see how your posts performed. Run it locally with npx -y postfast-mcp and your workspace API key in POSTFAST_API_KEY: in PostFast, open API in the sidebar, then click Generate API Key. Or connect to the hosted server at https://mcp.postfa.st/mcp and sign in with OAuth, or send the workspace API key as Authorization: Bearer <key>.",
   "author": "PostFast",
   "authorUrl": "https://postfa.st",
@@ -106,16 +106,13 @@
             "type": "string"
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "List Posts",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -480,16 +477,13 @@
         "required": [
           "posts"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Create Posts",
         "readOnlyHint": false,
         "destructiveHint": true,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -509,7 +503,7 @@
         "required": [
           "id"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Delete Post",
@@ -517,9 +511,6 @@
         "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -571,16 +562,13 @@
           "startDate",
           "endDate"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Get Post Analytics",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -590,16 +578,13 @@
       "inputSchema": {
         "type": "object",
         "properties": {},
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "List Accounts",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -619,16 +604,13 @@
         "required": [
           "socialMediaId"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "List Pinterest Boards",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -648,16 +630,13 @@
         "required": [
           "socialMediaId"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "List YouTube Playlists",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -677,16 +656,13 @@
         "required": [
           "socialMediaId"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "List Google Business Profile Locations",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -714,16 +690,13 @@
         "required": [
           "socialMediaId"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Get Follower History",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -742,16 +715,13 @@
         "required": [
           "query"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Search Places",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -815,16 +785,13 @@
             "type": "boolean"
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Generate Connect Link",
         "readOnlyHint": false,
         "destructiveHint": true,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -849,16 +816,13 @@
         "required": [
           "contentType"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Get Upload URLs",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -876,16 +840,13 @@
         "required": [
           "filePath"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Upload Media",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -961,16 +922,13 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "List Inbox Conversations",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -990,16 +948,13 @@
         "required": [
           "id"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Get Inbox Conversation",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1041,16 +996,13 @@
         "required": [
           "conversationId"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "List Inbox Items",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1060,16 +1012,13 @@
       "inputSchema": {
         "type": "object",
         "properties": {},
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Get Inbox Unread Count",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1095,16 +1044,13 @@
           "itemId",
           "text"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Reply to Inbox Comment",
         "readOnlyHint": false,
         "destructiveHint": true,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1130,16 +1076,13 @@
           "itemId",
           "text"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Send Instagram Private Reply",
         "readOnlyHint": false,
         "destructiveHint": true,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1169,16 +1112,13 @@
           "itemId",
           "action"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Moderate Inbox Comment",
         "readOnlyHint": false,
         "destructiveHint": true,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1198,16 +1138,13 @@
         "required": [
           "conversationId"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Mark Inbox Conversation Read",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1237,16 +1174,13 @@
           "conversationId",
           "status"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Set Inbox Conversation Status",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1272,16 +1206,13 @@
         "required": [
           "conversationId"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Assign Inbox Conversation",
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1321,16 +1252,13 @@
         "required": [
           "socialMediaId"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "List TikTok Sounds",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1355,7 +1283,7 @@
         "required": [
           "ids"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Delete Posts",
@@ -1363,9 +1291,6 @@
         "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1375,16 +1300,13 @@
       "inputSchema": {
         "type": "object",
         "properties": {},
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "List Webhook Endpoints",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1404,16 +1326,13 @@
         "required": [
           "id"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Get Webhook Endpoint",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1454,7 +1373,7 @@
           "url",
           "events"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Create Webhook Endpoint",
@@ -1462,9 +1381,6 @@
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1521,7 +1437,7 @@
         "required": [
           "id"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Update Webhook Endpoint",
@@ -1529,9 +1445,6 @@
         "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1551,7 +1464,7 @@
         "required": [
           "id"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Delete Webhook Endpoint",
@@ -1559,9 +1472,6 @@
         "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1591,7 +1501,7 @@
         "required": [
           "id"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "Test Webhook Endpoint",
@@ -1599,9 +1509,6 @@
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": true
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1639,16 +1546,13 @@
         "required": [
           "endpointId"
         ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
       },
       "annotations": {
         "title": "List Webhook Deliveries",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     }
   ]

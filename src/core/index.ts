@@ -22,6 +22,13 @@ export {
   type RegisterToolsOptions,
 } from './build-tools.js';
 export { SERVER_INSTRUCTIONS, instructionsFor } from './instructions.js';
+export { REMOTE_SKILLS_CACHE_HINT, remoteSkillFiles } from './skills.js';
+export type {
+  CatalogMiddleware,
+  CatalogResourceConfig,
+  CatalogServer,
+  CatalogToolConfig,
+} from './catalog-server.js';
 export {
   InsufficientScopeError,
   insufficientScopeResult,

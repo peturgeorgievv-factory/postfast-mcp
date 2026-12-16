@@ -88,7 +88,7 @@ function catalog() {
     tools.add(tool.name);
     vocabulary.add(tool.name);
     text.push(tool.description);
-    for (const [key, field] of Object.entries(tool.inputSchema)) {
+    for (const [key, field] of Object.entries(tool.inputSchema.shape)) {
       vocabulary.add(key);
       walk(field);
     }

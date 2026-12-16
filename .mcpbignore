@@ -1,7 +1,8 @@
-src/
+/src/
 *.ts
 !dist/**
 dist/view/
+dist/remote-skills/
 /view/
 *.map
 tsconfig.json
@@ -24,8 +25,8 @@ tsconfig.json
 /mcp-publisher
 .changeset/
 .github/
-scripts/
-test/
+/scripts/
+/test/
 CLAUDE.md
 CHANGELOG.md
 glama.json

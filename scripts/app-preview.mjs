@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Serves the calendar app locally for the ext-apps basic-host: the built
-// catalog with the app on, over stateless Streamable HTTP like the deployed
-// host, with fictional fixture data. Media comes from a second origin so the
+// catalog with the app on, through createMcpHandler like the deployed host, with fictional fixture data. Media comes from a second origin so the
 // view's CSP (resourceDomains) is exercised.
 //
 //   npm run build && node scripts/app-preview.mjs
@@ -15,8 +14,8 @@
 
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { McpServer, createMcpHandler } from '@modelcontextprotocol/server';
+import { toNodeHandler } from '@modelcontextprotocol/node';
 import { instructionsFor, registerCatalogTools } from '../dist/core/index.js';
 
 const MCP_PORT = Number(process.env.PORT ?? 3001);
@@ -380,16 +379,16 @@ function portFor(scenario) {
  * model-visible so basic-host can call them.
  */
 function showEntrypointsToBasicHost(server) {
-  const handlers = server.server._requestHandlers;
-  const list = handlers.get('tools/list');
-  handlers.set('tools/list', async (request, extra) => {
-    const result = await list(request, extra);
-    for (const tool of result.tools) {
-      if (tool.name === 'open_postfast' || tool.name === 'postfast_tab') {
-        tool._meta = { ...tool._meta, ui: { ...tool._meta.ui, visibility: ['model', 'app'] } };
-      }
-    }
-    return result;
+  server.server.use('tools/list', async (request, ctx, next) => {
+    const result = await next(request, ctx);
+    return {
+      ...result,
+      tools: result.tools.map((tool) =>
+        tool.name === 'open_postfast' || tool.name === 'postfast_tab'
+          ? { ...tool, _meta: { ...tool._meta, ui: { ...tool._meta.ui, visibility: ['model', 'app'] } } }
+          : tool,
+      ),
+    };
   });
 }
 
@@ -397,16 +396,33 @@ const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
   'access-control-allow-headers':
-    'content-type, accept, authorization, mcp-protocol-version, mcp-session-id, last-event-id',
+    'content-type, accept, authorization, mcp-protocol-version, mcp-method, mcp-name, mcp-session-id, last-event-id',
   'access-control-expose-headers': 'mcp-session-id, mcp-protocol-version',
 };
 
-async function readBody(req) {
-  const chunks = [];
-  for await (const chunk of req) chunks.push(chunk);
-  const text = Buffer.concat(chunks).toString('utf8');
-  return text ? JSON.parse(text) : undefined;
-}
+// One handler per scenario, each answering the 2026-07-28 and 2025 protocols alike.
+const handlers = new Map(
+  SCENARIOS.map((scenario) => [
+    scenario,
+    toNodeHandler(
+      createMcpHandler(() => {
+        const server = new McpServer(
+          { name: `postfast-preview-${scenario}`, version: '0.0.0' },
+          { capabilities: { tools: {}, logging: {} }, instructions: instructionsFor('remote') },
+        );
+        registerCatalogTools(server, {
+          binding: 'remote',
+          withWorkspaceField: true,
+          port: portFor(scenario),
+          confirmGate: { secret: 'app-preview-confirm-secret-32chars' },
+          app: APP,
+        });
+        showEntrypointsToBasicHost(server);
+        return server;
+      }),
+    ),
+  ]),
+);
 
 createServer(async (req, res) => {
   for (const [k, v] of Object.entries(CORS)) res.setHeader(k, v);
@@ -418,26 +434,7 @@ createServer(async (req, res) => {
   }
   if (req.method !== 'POST') return res.writeHead(405, { allow: 'POST' }).end();
   try {
-    const body = await readBody(req);
-    const server = new McpServer(
-      { name: `postfast-preview-${scenario}`, version: '0.0.0' },
-      { capabilities: { tools: {}, logging: {} }, instructions: instructionsFor('remote') },
-    );
-    registerCatalogTools(server, {
-      binding: 'remote',
-      withWorkspaceField: true,
-      port: portFor(scenario),
-      confirmGate: { secret: 'app-preview-confirm-secret-32chars' },
-      app: APP,
-    });
-    showEntrypointsToBasicHost(server);
-    const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
-    res.on('close', () => {
-      void transport.close();
-      void server.close();
-    });
-    await server.connect(transport);
-    await transport.handleRequest(req, res, body);
+    await handlers.get(scenario)(req, res);
   } catch (err) {
     console.error(err);
     if (!res.headersSent) res.writeHead(500, { 'content-type': 'application/json' });

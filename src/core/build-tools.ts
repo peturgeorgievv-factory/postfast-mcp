@@ -1,6 +1,5 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { AuthInfo } from '@modelcontextprotocol/sdk/server/auth/types.js';
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import type { AuthInfo, CallToolResult } from '@modelcontextprotocol/server';
+import { z } from 'zod';
 import {
   APP_RESOURCE_URI,
   assertAppOptions,
@@ -8,10 +7,12 @@ import {
   type AppOptions,
 } from './app.js';
 import type { BackendPort } from './backend-port.js';
+import type { CatalogServer } from './catalog-server.js';
 import {
   assertScopeChallengeOptions,
   insufficientScopeResult,
   isInsufficientScopeError,
+  stepUpChallenge,
   type ScopeChallengeOptions,
   type SecurityScheme,
 } from './scope-challenge.js';
@@ -110,10 +111,11 @@ export function buildTools(options: BuildToolsOptions): ResolvedTool[] {
       title: def.title,
       description:
         typeof def.description === 'function' ? def.description(binding) : def.description,
-      inputSchema:
+      inputSchema: z.object(
         withWorkspaceField && def.workspaceScoped !== false
           ? { ...inputSchema, workspaceId: workspaceIdField }
           : inputSchema,
+      ),
       annotations: { title: def.title, ...annotations },
       _meta: securitySchemes ? { ...def._meta, securitySchemes } : def._meta,
       ...(def.icons ? { icons: def.icons } : {}),
@@ -182,8 +184,10 @@ export interface RegisterToolsOptions extends BuildToolsOptions {
    * Remote only. When a tool's port call throws InsufficientScopeError (the
    * backend refused the token's scopes), the result becomes an OAuth
    * insufficient_scope challenge naming this metadata URL and the tool's
-   * scopes, so a client can ask the user for them and retry. Without it the
-   * error stays an ordinary tool error.
+   * scopes, so a client can ask the user for them and retry. With `stepUp`,
+   * a call the token's scopes don't cover is also answered before it runs,
+   * with the step-up 403. Without the option a refusal stays an ordinary
+   * tool error.
    */
   scopeChallenge?: ScopeChallengeOptions;
 }
@@ -198,59 +202,58 @@ function scopeChallengeFor(
   options: ScopeChallengeOptions,
   authInfo: AuthInfo | undefined,
 ): CallToolResult | undefined {
-  const scopes = tool.securitySchemes?.flatMap((scheme) => scheme.scopes) ?? [];
+  const scopes = scopesOf(tool);
   const granted = Array.isArray(authInfo?.scopes) ? authInfo.scopes : undefined;
   if (!scopes.length || (granted && scopes.every((scope) => granted.includes(scope)))) {
     return undefined;
   }
-  return insufficientScopeResult({ ...options, scopes, grantedScopes: granted });
+  return insufficientScopeResult({
+    resourceMetadataUrl: options.resourceMetadataUrl,
+    scopes,
+    grantedScopes: granted,
+  });
 }
 
-type RequestHandler = (request: unknown, extra: unknown) => Promise<unknown>;
+/** The OAuth scopes a remote tool declares: the list the backend checks for its calls. */
+const scopesOf = (tool: ResolvedTool): string[] =>
+  tool.securitySchemes?.flatMap((scheme) => scheme.scopes) ?? [];
 
 /**
- * Adds fields McpServer has no option for (`securitySchemes`, `icons`) to the
- * named tools in tools/list, by wrapping its tools/list handler; every other
- * field stays the SDK's own output. If the SDK keeps its handlers elsewhere,
- * nothing is added and a log line says so: `securitySchemes` still reach
- * clients in each tool's `_meta`, and the host falls back to the app's logo.
+ * Lists each remote tool's `securitySchemes` at the top level of tools/list,
+ * where clients read them; the SDK's tool definition has no such field.
  */
-function listToolFields(server: McpServer, fields: Map<string, Record<string, unknown>>): void {
-  const handlers = (server.server as unknown as { _requestHandlers?: unknown })._requestHandlers;
-  const list =
-    handlers instanceof Map ? (handlers.get('tools/list') as RequestHandler | undefined) : undefined;
-  if (!list) {
-    console.error(
-      '[postfast-mcp/core] securitySchemes and icons not listed at the top level: no tools/list handler to wrap',
-    );
-    return;
-  }
-  (handlers as Map<string, RequestHandler>).set('tools/list', async (request, extra) => {
-    const result = (await list(request, extra)) as { tools?: Record<string, unknown>[] };
-    for (const tool of result.tools ?? []) {
-      Object.assign(tool, fields.get(tool.name as string));
-    }
-    return result;
+function listSecuritySchemes(server: CatalogServer, tools: ResolvedTool[]): void {
+  const schemes = new Map(
+    tools.flatMap((tool) => (tool.securitySchemes ? [[tool.name, tool.securitySchemes] as const] : [])),
+  );
+  if (!schemes.size) return;
+  server.server.use('tools/list', async (request, ctx, next) => {
+    const result = await next(request, ctx);
+    if (!Array.isArray(result.tools)) return result;
+    return {
+      ...result,
+      tools: result.tools.map((tool: { name?: unknown }) => {
+        const listed = typeof tool.name === 'string' ? schemes.get(tool.name) : undefined;
+        return listed ? { ...tool, securitySchemes: listed } : tool;
+      }),
+    };
   });
 }
 
 /**
- * Register the resolved catalog for a binding on an MCP server. On the remote
- * binding every tool lists its `securitySchemes`. With `app`, also registers
- * the view as a UI resource and lists the app tools' icons, but only when a
- * registered tool opens the view (a port without the app methods registers
- * neither).
+ * Register the resolved catalog for a binding on an MCP server (SDK v2). On
+ * the remote binding every tool lists its `securitySchemes`. With `app`, also
+ * registers the view as a UI resource, but only when a registered tool opens
+ * the view (a port without the app methods registers neither).
  */
-export function registerCatalogTools(
-  server: McpServer,
-  options: RegisterToolsOptions,
-): void {
+export function registerCatalogTools(server: CatalogServer, options: RegisterToolsOptions): void {
   const { port } = options;
   const scopeChallenge = options.binding === 'remote' ? options.scopeChallenge : undefined;
   if (scopeChallenge) assertScopeChallengeOptions(scopeChallenge);
   const tools = buildTools(options);
 
   for (const tool of tools) {
+    const scopes = scopesOf(tool);
     server.registerTool(
       tool.name,
       {
@@ -258,9 +261,13 @@ export function registerCatalogTools(
         description: tool.description,
         inputSchema: tool.inputSchema,
         annotations: tool.annotations,
+        ...(tool.icons ? { icons: tool.icons } : {}),
+        ...(scopeChallenge?.stepUp && scopes.length
+          ? { scopeChallenge: ({ authInfo }) => stepUpChallenge(scopes, authInfo) }
+          : {}),
         ...(tool._meta ? { _meta: tool._meta } : {}),
       },
-      (args: Record<string, unknown>, extra?: { authInfo?: AuthInfo }) =>
+      (args, ctx) =>
         runTool(
           () => {
             const { workspaceId, ...rest } = args ?? {};
@@ -270,24 +277,15 @@ export function registerCatalogTools(
           scopeChallenge
             ? (err) =>
                 isInsufficientScopeError(err)
-                  ? scopeChallengeFor(tool, scopeChallenge, extra?.authInfo)
+                  ? scopeChallengeFor(tool, scopeChallenge, ctx.http?.authInfo)
                   : undefined
             : undefined,
         ),
     );
   }
 
-  const listed = new Map<string, Record<string, unknown>>();
-  for (const tool of tools) {
-    if (tool.securitySchemes) listed.set(tool.name, { securitySchemes: tool.securitySchemes });
-  }
+  listSecuritySchemes(server, tools);
   const opensView = (tool: ResolvedTool) =>
     (tool._meta?.ui as { resourceUri?: string } | undefined)?.resourceUri === APP_RESOURCE_URI;
-  if (options.app && tools.some(opensView)) {
-    registerAppResource(server, options.app);
-    for (const tool of tools) {
-      if (tool.icons) listed.set(tool.name, { ...listed.get(tool.name), icons: tool.icons });
-    }
-  }
-  if (listed.size) listToolFields(server, listed);
+  if (options.app && tools.some(opensView)) registerAppResource(server, options.app);
 }
