@@ -337,10 +337,10 @@ test('the remote binding is always gated: create_posts is held, set_inbox_item_s
     assert.match(tool(tools, 'approve_posts').description, /only after they say yes/);
   }
   const names = gatedTools(recordingPort().port).map((t) => t.name);
-  assert.equal(names.length, 38);
-  // The comment tools take the place of the pair they replace; delete_posts and
-  // then the webhook tools follow, each wave appended.
-  assert.deepEqual(names.slice(24), [...COMMENT_TOOLS, 'delete_posts', ...WEBHOOK_TOOLS]);
+  assert.equal(names.length, 39);
+  // The comment tools take the place of the pair they replace; delete_posts, the
+  // webhook tools and list_instagram_audio follow, each wave appended.
+  assert.deepEqual(names.slice(24), [...COMMENT_TOOLS, 'delete_posts', ...WEBHOOK_TOOLS, 'list_instagram_audio']);
 });
 
 test('without a secret the remote binding stays gated and leaves out only the six comment tools', () => {
@@ -381,7 +381,7 @@ test('a short secret throws on remote; stdio ignores the gate', () => {
   const view = (tools) => tools.map((t) => [t.name, t.description, t.annotations, t._meta, t.run]);
   const plain = buildTools({ binding: 'stdio' });
   const withGate = buildTools({ binding: 'stdio', confirmGate: { secret: 'short' } });
-  assert.equal(withGate.length, 32);
+  assert.equal(withGate.length, 33);
   assert.deepEqual(view(withGate), view(plain));
 });
 

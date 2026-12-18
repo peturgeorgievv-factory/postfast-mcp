@@ -81,8 +81,9 @@ for (const [binding, build] of Object.entries(SURFACES)) {
 
   test(`${binding}: the seven webhook tools come right after delete_posts`, () => {
     const names = build(recordingPort().port).map((t) => t.name);
-    assert.equal(names.length, binding === 'stdio' ? 32 : 38);
-    assert.deepEqual(names.slice(names.indexOf('delete_posts') + 1), NAMES);
+    assert.equal(names.length, binding === 'stdio' ? 33 : 39);
+    const first = names.indexOf('delete_posts') + 1;
+    assert.deepEqual(names.slice(first, first + NAMES.length), NAMES);
   });
 
   test(`${binding}: each tool hands its port method exactly the parsed arguments`, async () => {

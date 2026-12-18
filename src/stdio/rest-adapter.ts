@@ -12,6 +12,7 @@ import type {
   InboxReplyArgs,
   ListInboxConversationsArgs,
   ListInboxItemsArgs,
+  ListInstagramAudioArgs,
   ListPostsArgs,
   ListTikTokSoundsArgs,
   ListWebhookDeliveriesArgs,
@@ -281,6 +282,13 @@ export class RestAdapter implements BackendPort {
       genre: args.genre,
       countryCode: args.countryCode,
       dateRange: args.dateRange,
+    });
+  }
+
+  listInstagramAudio(args: ListInstagramAudioArgs): Promise<unknown> {
+    return this.get(`/social-media/${args.socialMediaId}/instagram-audio`, {
+      query: args.query,
+      audioType: args.audioType,
     });
   }
 

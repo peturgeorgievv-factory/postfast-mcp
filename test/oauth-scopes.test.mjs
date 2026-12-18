@@ -89,6 +89,7 @@ const EXPECTED = {
   delete_webhook_endpoint: ['webhooks:manage'], // webhook-delete-endpoint
   test_webhook_endpoint: ['webhooks:manage'], // webhook-test-endpoint
   list_webhook_deliveries: ['webhooks:manage'], // webhook-list-deliveries
+  list_instagram_audio: ['accounts:read'], // list-instagram-audio
   open_postfast: ['posts:read', 'accounts:read'], // app-calendar (its list-workspaces needs none)
   postfast_tab: ['posts:read', 'accounts:read'], // app-calendar (its list-workspaces needs none)
   get_calendar_post: ['posts:read'], // app-post
@@ -182,7 +183,7 @@ test('the stdio binding lists no securitySchemes and keeps its tools as they wer
   }
   const client = await connect({ binding: 'stdio', port: scopedPort().port, scopeChallenge: { resourceMetadataUrl: PRM } });
   const { tools } = await client.request({ method: 'tools/list' }, ListedTools);
-  assert.equal(tools.length, 32);
+  assert.equal(tools.length, 33);
   for (const t of tools) assert.ok(t.securitySchemes === undefined && t._meta === undefined, t.name);
   await client.close();
 });
@@ -191,7 +192,7 @@ test('tools/list carries each tool\'s securitySchemes at the top level and in _m
   for (const extra of [{}, { app: APP }]) {
     const client = await connect(remote(scopedPort().port, extra));
     const { tools } = await client.request({ method: 'tools/list' }, ListedTools);
-    assert.equal(tools.length, extra.app ? 42 : 38);
+    assert.equal(tools.length, extra.app ? 43 : 39);
     for (const t of tools) {
       assert.deepEqual(t.securitySchemes, [{ type: 'oauth2', scopes: EXPECTED[t.name] }], t.name);
       assert.deepEqual(t._meta.securitySchemes, t.securitySchemes, t.name);

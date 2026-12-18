@@ -136,7 +136,7 @@ export const accountTools: ToolDef[] = [
         .max(2000)
         .optional()
         .describe(
-          'Where the connect page offers to send the user once connecting finishes (with skipConnectPage, the user is sent there directly), with status, platform, accountId and externalId on the query string, plus accountIds (every account connected, comma-separated) after a Facebook or LinkedIn page step. For Facebook, accountId is the first chosen Page. needsBoard=true means the Pinterest account has no board yet, and needsLocation=true that the Google Business Profile account has no location yet; it needs one before it can post. A failed connect returns status=error and message (plus externalId) instead. Must be https (http is accepted only on localhost).',
+          'Where the connect page offers to send the user once connecting finishes (with skipConnectPage, the user is sent there directly), with status, platform, accountId and externalId on the query string, plus accountIds (every account connected, comma-separated) after the step where the user picks, on Facebook, Instagram and LinkedIn. For Facebook, accountId is the first chosen Page; for Instagram, the first chosen account. needsBoard=true means the Pinterest account has no board yet, and needsLocation=true that the Google Business Profile account has no location yet; it needs one before it can post. A failed connect returns status=error and message (plus externalId) instead. Must be https (http is accepted only on localhost).',
         ),
       externalId: z
         .string()
@@ -149,7 +149,7 @@ export const accountTools: ToolDef[] = [
         .boolean()
         .optional()
         .describe(
-          "Skip the PostFast connect page, for a link your own product opens: the user goes straight to the platform's login and, with redirectUrl, straight back to it when done. Needs exactly one platform in platforms, and not with sendEmail. LINKEDIN, BLUESKY and TELEGRAM links show the connect page anyway, and a FACEBOOK link still stops at the Pages picker before returning.",
+          "Skip the PostFast connect page, for a link your own product opens: the user goes straight to the platform's login and, with redirectUrl, straight back to it when done. Needs exactly one platform in platforms, and not with sendEmail. LINKEDIN, BLUESKY and TELEGRAM links show the connect page anyway, and a FACEBOOK link still stops at the Pages picker before returning. An INSTAGRAM link first shows a short explanation of Instagram's sign-in, and after it the user always picks the accounts, even when there is only one.",
         ),
     }),
     // destructive: sendEmail delivers a real email that cannot be recalled, and the

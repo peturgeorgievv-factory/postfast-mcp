@@ -78,6 +78,12 @@ export interface ListTikTokSoundsArgs {
   dateRange?: string;
 }
 
+export interface ListInstagramAudioArgs {
+  socialMediaId: string;
+  query?: string;
+  audioType?: string;
+}
+
 export interface ListInboxConversationsArgs {
   page: number;
   limit: number;
@@ -278,6 +284,9 @@ export interface BackendPort {
 
   // TikTok Commercial Music Library (optional — same staggered-adoption rule).
   listTikTokSounds?(args: ListTikTokSoundsArgs, workspaceId?: string): Promise<unknown>;
+
+  // Music and original sounds for Instagram Reels (optional, same staggered-adoption rule).
+  listInstagramAudio?(args: ListInstagramAudioArgs, workspaceId?: string): Promise<unknown>;
 
   // The calendar app (optional, remote only; same staggered-adoption rule).
   getAppCalendar?(args: AppCalendarArgs, workspaceId?: string): Promise<AppCalendar>;

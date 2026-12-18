@@ -1,5 +1,15 @@
 # postfast-mcp
 
+## 0.19.0
+
+### Minor Changes
+
+- Instagram: music on Reels. The new `list_instagram_audio` tool lists music, or creators' original sounds, for a connected Instagram account: what is trending, or a search by title or artist. `create_posts` takes four new controls: `instagramAudioId` (a track from that list), `instagramAudioLabel` (its name, shown in PostFast only), and `instagramAudioVolume` and `instagramVideoVolume` (1 to 100 for the music and for the video's own sound, 100 when omitted). Music goes only on Reels, which means a single video with `instagramPublishType` REEL or TIMELINE. A Story, a carousel or an image among the call's Instagram posts is refused with HTTP 400 `instagramMusic.reelsOnly`, which fails the whole call, so each track goes in its own call. An account that answers `instagramMusic.requiresReconnect` needs a one-time reconnect. The server instructions, the exported `PostControls` type, the skills, the README and the Instagram page match. For hosts: the tool carries a `portMethod`, so an adapter without `listInstagramAudio()` skips it.
+
+### Patch Changes
+
+- `generate_connect_link` describes PostFast's new Instagram sign-in. With `skipConnectPage`, an `INSTAGRAM` link first shows a short explanation of that sign-in, and after it the user always picks the accounts, even when there is only one. The return URL then lists every connected account in `accountIds`, as after the Facebook and LinkedIn step, and `accountId` is the first chosen account. The README and the social-media-post skill match. Only descriptions change.
+
 ## 0.18.0
 
 ### Minor Changes

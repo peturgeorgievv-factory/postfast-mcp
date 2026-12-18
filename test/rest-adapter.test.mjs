@@ -141,6 +141,22 @@ test('uploadLocalFile sends caption files and documents with their own types', a
   assert.equal(sent.length, 0);
 });
 
+test('listInstagramAudio calls the account\'s instagram-audio route with only the given filters', async () => {
+  const items = [{ audioId: '587784541076604', audioType: 'MUSIC' }];
+  reply = () => json(items);
+  const api = new RestAdapter();
+  assert.deepEqual(await api.listInstagramAudio({ socialMediaId: A }), items);
+  await api.listInstagramAudio({ socialMediaId: A, query: 'happy birthday & co', audioType: 'ORIGINAL_SOUND' });
+  const route = `https://api.example.test/social-media/${A}/instagram-audio`;
+  assert.deepEqual(
+    requests.map(({ url, method, key, body }) => [method, url, key, body]),
+    [
+      ['GET', route, 'pf-test-key', undefined],
+      ['GET', `${route}?query=happy+birthday+%26+co&audioType=ORIGINAL_SOUND`, 'pf-test-key', undefined],
+    ],
+  );
+});
+
 test('the webhook methods call the /webhook-endpoints routes with exactly the given fields', async () => {
   const api = new RestAdapter();
   const url = 'https://hooks.example.com/postfast';

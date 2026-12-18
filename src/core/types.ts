@@ -280,6 +280,10 @@ export interface PostControls {
   instagramLocationId?: string;
   instagramLocationName?: string;
   instagramIsAiGenerated?: boolean;
+  instagramAudioId?: string;
+  instagramAudioLabel?: string;
+  instagramAudioVolume?: number;
+  instagramVideoVolume?: number;
   // YouTube
   youtubePrivacy?: 'PUBLIC' | 'PRIVATE' | 'UNLISTED';
   youtubeTags?: string[];

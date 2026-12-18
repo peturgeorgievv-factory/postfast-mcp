@@ -163,6 +163,36 @@ const controlsSchema = (binding: Binding) =>
       .describe(
         "Adds Instagram's 'AI info' label to the post — set it when the image or video was AI-generated. Applies to images, reels, stories and carousels; on a carousel it labels the whole post, not individual slides. Set at creation only: the label cannot be added or removed after publishing. TikTok's equivalent is tiktokIsAigc, YouTube's is youtubeContainsSyntheticMedia, Facebook's is facebookIsAiGenerated (Reels and video Stories only).",
       ),
+    instagramAudioId: z
+      .string()
+      .regex(/^\d{1,32}$/)
+      .optional()
+      .describe(
+        "Music for an Instagram Reel: an audioId from list_instagram_audio, searched with the account the Reel goes to. Only a single video with instagramPublishType REEL or TIMELINE can carry it. Used only by Instagram posts; applies to every Instagram post in this call, and if any of them is a Story, a carousel or an image, the whole call is refused with HTTP 400 \"instagramMusic.reelsOnly\", so give each track its own create_posts call, with only the Reels that use it. The track plays from its beginning and can't be changed after publishing. If Instagram no longer offers it to the account when the post is due, the post fails instead of publishing without music. Omit for no music.",
+      ),
+    instagramAudioLabel: z
+      .string()
+      .max(256)
+      .optional()
+      .describe(
+        "Display label for the track, e.g. 'Birthday Wish · Shuba'. Shown in PostFast only, never sent to Instagram; set it whenever instagramAudioId is set.",
+      ),
+    instagramAudioVolume: z
+      .number()
+      .int()
+      .min(1)
+      .max(100)
+      .optional()
+      .describe('Volume of the added music, 1 to 100. Omit for 100. Used only with instagramAudioId.'),
+    instagramVideoVolume: z
+      .number()
+      .int()
+      .min(1)
+      .max(100)
+      .optional()
+      .describe(
+        "Volume of the video's own sound under the music, 1 to 100. Omit for 100; 1 is the quietest, since the video's sound can't be muted. Used only with instagramAudioId.",
+      ),
     // YouTube
     youtubePrivacy: z.enum(['PUBLIC', 'PRIVATE', 'UNLISTED']).optional(),
     youtubeTags: z.array(z.string()).optional(),

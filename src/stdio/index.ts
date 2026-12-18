@@ -19,7 +19,7 @@ if (!hasApiKey()) {
     const server = new McpServer(
       {
         name: 'postfast',
-        version: '0.18.0',
+        version: '0.19.0',
       },
       { instructions: instructionsFor('stdio') },
     );

@@ -86,12 +86,15 @@ for (const binding of ['stdio', 'remote']) {
       /Needs exactly one platform in platforms, and not with sendEmail\./,
       /LINKEDIN, BLUESKY and TELEGRAM links show the connect page anyway/,
       /a FACEBOOK link still stops at the Pages picker/,
+      /An INSTAGRAM link first shows a short explanation of Instagram's sign-in, and after it the user always picks the accounts, even when there is only one\.$/,
     ]) {
       assert.match(field.description, pattern);
     }
     const redirect = t.inputSchema.properties.redirectUrl.description;
     for (const pattern of [
       /with skipConnectPage, the user is sent there directly/,
+      /plus accountIds \(every account connected, comma-separated\) after the step where the user picks, on Facebook, Instagram and LinkedIn\./,
+      /For Facebook, accountId is the first chosen Page; for Instagram, the first chosen account\./,
       /needsBoard=true means the Pinterest account has no board yet/,
       /needsLocation=true that the Google Business Profile account has no location yet/,
       /A failed connect returns status=error and message \(plus externalId\) instead\./,

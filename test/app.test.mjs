@@ -187,7 +187,7 @@ test('without the app option no binding lists the app tools', () => {
   ];
   assert.deepEqual(
     surfaces.map((tools) => tools.length),
-    [32, 32, 38, 32],
+    [33, 33, 39, 33],
   );
   for (const tools of surfaces) {
     assert.ok(!names(tools).some((name) => APP_TOOLS.includes(name)));
@@ -518,7 +518,7 @@ test('a port without the app methods registers no app tool and no resource', asy
   try {
     const client = await connect(remote(port));
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 38);
+    assert.equal(tools.length, 39);
     assert.equal(client.getServerCapabilities().resources, undefined);
     await client.close();
   } finally {
@@ -530,8 +530,8 @@ test('a port without the app methods registers no app tool and no resource', asy
 test('the app tools come after the whole remote surface, comment and webhook tools included', async () => {
   const client = await connect(remote(appPort().port));
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 42);
-  assert.deepEqual(names(tools).slice(24, 38), [
+  assert.equal(tools.length, 43);
+  assert.deepEqual(names(tools).slice(24, 39), [
     'preview_comment_reply',
     'reply_to_comment',
     'preview_private_reply',
@@ -546,6 +546,7 @@ test('the app tools come after the whole remote surface, comment and webhook too
     'delete_webhook_endpoint',
     'test_webhook_endpoint',
     'list_webhook_deliveries',
+    'list_instagram_audio',
   ]);
   assert.deepEqual(names(tools).slice(-APP_TOOLS.length), APP_TOOLS);
   await client.close();

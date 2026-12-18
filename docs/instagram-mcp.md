@@ -30,6 +30,7 @@ Setup for Claude Desktop, Claude Code, Cursor, VS Code, Gemini CLI and Kiro is i
 - **Collaborators.** `instagramCollaborators` invites other accounts to the post by username.
 - **Location tags.** `search_places` finds a venue or address; its id goes in `instagramLocationId`.
 - **Reel covers.** A cover image you upload (`coverImageKey`) or a frame picked by its time in milliseconds (`coverTimestamp`).
+- **Music on Reels.** `list_instagram_audio` lists what is trending, or searches by title or artist, among music or creators' original sounds. The chosen track's `audioId` goes in `instagramAudioId`, and `instagramAudioVolume` and `instagramVideoVolume` set how loud the track and the video's own sound are, from 1 to 100.
 - **First comment.** `firstComment` is posted under the post right after it goes live, up to 2,200 characters.
 - **AI label.** `instagramIsAiGenerated` adds Instagram's "AI info" label to the whole post.
 - **Comments inbox.** `list_inbox_conversations` and `list_inbox_items` read the comments on your posts as they arrive. The assistant can reply publicly under a comment (up to 2,200 characters), send one private reply to a comment (it arrives as a direct message; once per comment, within 7 days of it, up to 1,000 bytes), and hide, unhide or delete comments. On the hosted server each reply, private reply and deletion is shown to you as a preview and carried out only after you say yes: `preview_comment_reply` then `reply_to_comment`, `preview_private_reply` then `send_private_reply`, `preview_comment_deletion` then `delete_comment`. With the npm package the same actions are `reply_to_inbox_item`, `send_inbox_private_reply` and `set_inbox_item_state`.
@@ -42,6 +43,7 @@ Setup for Claude Desktop, Claude Code, Cursor, VS Code, Gemini CLI and Kiro is i
 - Up to 10 images and videos per post. Videos up to 250 MB, images up to 10 MB.
 - Captions up to 2,200 characters, with at most 5 hashtags. Links in captions can't be clicked on Instagram.
 - A location tag goes on a single image, video, Reel or Story, not on a carousel, and a trial reel takes no collaborators.
+- Music goes only on a single video, which Instagram publishes as a Reel. The track plays from its beginning and can't be changed after publishing. Some accounts need a [one-time reconnect](https://help.postfa.st/instagram/connect-your-instagram-account) before they can add music.
 - The AI label is set when the post is created and can't be added or removed after it is published.
 - Posts can be scheduled up to a year ahead.
 

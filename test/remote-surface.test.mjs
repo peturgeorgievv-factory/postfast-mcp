@@ -66,10 +66,10 @@ test('the remote surface matches its snapshot', async () => {
     'The remote surface changed. Review what hosted clients will see, then run UPDATE_SNAPSHOT=1 npm test to accept it.',
   );
   // The snapshot is the confirm-gated surface, one tool per comment operation,
-  // with the webhook tools last.
+  // with the webhook tools and list_instagram_audio last.
   const { tools, instructions } = JSON.parse(pinned);
   const names = tools.map((t) => t.name);
-  assert.equal(names.length, 38);
+  assert.equal(names.length, 39);
   assert.deepEqual(names.slice(30), [
     'delete_posts',
     'list_webhook_endpoints',
@@ -79,6 +79,7 @@ test('the remote surface matches its snapshot', async () => {
     'delete_webhook_endpoint',
     'test_webhook_endpoint',
     'list_webhook_deliveries',
+    'list_instagram_audio',
   ]);
   for (const name of [
     'preview_comment_reply',
