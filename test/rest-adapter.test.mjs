@@ -1,6 +1,6 @@
 // The stdio REST adapter over a stubbed fetch: what reaches the PostFast API
-// for the post filters, the bulk delete, local uploads and the webhook
-// endpoints, and how an API error reads. Run with `npm test`.
+// for the post filters, the bulk delete, a post edit, local uploads and the
+// webhook endpoints, and how an API error reads. Run with `npm test`.
 import { afterEach, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -139,6 +139,33 @@ test('uploadLocalFile sends caption files and documents with their own types', a
     message: 'Unsupported file extension ".txt". Supported: .jpg, .jpeg, .png, .gif, .webp, .mp4, .webm, .mov, .srt, .vtt, .pdf, .doc, .docx, .ppt, .pptx',
   });
   assert.equal(sent.length, 0);
+});
+
+test('updatePost patches the post with only the given fields, nulls kept, and returns the post', async () => {
+  const post = { id: A, content: 'New text', status: 'SCHEDULED' };
+  reply = () => json(post);
+  const api = new RestAdapter();
+  assert.deepEqual(await api.updatePost({ id: A, scheduledAt: '2027-01-20T09:00:00+02:00' }), post);
+  await api.updatePost({
+    id: A,
+    content: '',
+    firstComment: null,
+    mediaItems: [],
+    controls: { threadsTopicTag: 'news', instagramLocationId: null },
+  });
+  const route = `https://api.example.test/social-posts/${A}`;
+  assert.deepEqual(
+    requests.map(({ url, method, key, body }) => [method, url, key, body]),
+    [
+      ['PATCH', route, 'pf-test-key', { scheduledAt: '2027-01-20T09:00:00+02:00' }],
+      [
+        'PATCH',
+        route,
+        'pf-test-key',
+        { content: '', firstComment: null, mediaItems: [], controls: { threadsTopicTag: 'news', instagramLocationId: null } },
+      ],
+    ],
+  );
 });
 
 test('listInstagramAudio calls the account\'s instagram-audio route with only the given filters', async () => {

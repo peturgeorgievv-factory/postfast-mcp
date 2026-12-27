@@ -164,6 +164,7 @@ Ask your AI assistant things like:
 - "List my connected social accounts"
 - "Schedule a post to Instagram for tomorrow at 9am"
 - "Show me all scheduled posts for this week"
+- "Move tomorrow's Instagram post to 10am and fix the typo in its caption"
 - "Upload this image and create a LinkedIn post with it"
 - "Create a Facebook reel with this video"
 - "Show me analytics for my Instagram posts this month"
@@ -175,6 +176,7 @@ Ask your AI assistant things like:
 | `list_accounts` | List connected social media accounts (each with `connectionStatus` — `CONNECTED`/`DISABLED` — `disabledReason`, `followerCount`/`followerCountUpdatedAt`, and `inboxCapable`) |
 | `list_posts` | List posts with filters (specific IDs, accounts, platform, status, date range); each post carries its `platform` and its key settings in `controls` (Threads topic, Instagram/Facebook format, TikTok draft flag, YouTube privacy) |
 | `create_posts` | Create and schedule posts (batch, up to 15) |
+| `update_post` | Edit or reschedule a draft, scheduled or failed post: only the fields you send change (`null` keeps a value, an empty value removes it), a new `scheduledAt` schedules a draft or retries a failed post, and an approved post goes out with the edit at its time |
 | `delete_post` | Delete a post from PostFast by ID (does not remove an already-published post from the platform) |
 | `delete_posts` | Delete up to 100 posts from PostFast in one call; returns `deletedIds` and `notFoundIds` (does not remove already-published posts from the platform) |
 | `upload_media` | Upload a local file and get a media key (handles the full flow) |

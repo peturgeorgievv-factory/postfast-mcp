@@ -9,9 +9,10 @@ import type { Binding } from './tool-def.js';
  * The two bindings share most paragraphs. They differ where their tool
  * surfaces differ (workspace switching and conversation-media/URL uploads on
  * the remote host, local files on stdio) and in how posts and comment replies
- * go out: on the remote binding every post is held until approve_posts, and
- * each reply, private reply and comment deletion is previewed by one tool and
- * carried out by another, only after the user says yes.
+ * go out: on the remote binding every post is held until approve_posts, an
+ * edit to an approved post waits for the user's yes, and each reply, private
+ * reply and comment deletion is previewed by one tool and carried out by
+ * another, only after the user says yes.
  */
 
 const INTRO = `PostFast schedules and publishes social posts across X, Instagram, Facebook, TikTok, LinkedIn, YouTube, Threads, Pinterest, Bluesky, Telegram, and Google Business Profile.`;
@@ -45,7 +46,11 @@ const CONTROLS = `Platform-specific options go in the controls object, e.g.:
 - X: controls.xRetweetUrl reposts an existing tweet (content/media are ignored).
 Note: list_pinterest_boards / list_youtube_playlists / list_gbp_locations take the account's socialMediaId; each returned item has BOTH an internal id and the platform id (boardId / playlistId / locationId) — pass the PLATFORM id to controls, not the internal id or the account id.`;
 
-const FAILED = `Failed posts carry lastError — usually a disconnected account (reconnect, then retry) or platform-rejected media.`;
+const FAILED = `Failed posts carry lastError, usually a disconnected account (reconnect it, then retry the post with update_post and a new scheduledAt) or platform-rejected media.`;
+
+const EDIT_POST = `update_post edits or reschedules one post that hasn't gone out (DRAFT, SCHEDULED or FAILED), so change a post with it instead of deleting it and creating it again. Send only the fields that change; the approval stays as it is, so an APPROVED post goes out with the edit at its time.`;
+
+const REMOTE_EDIT_POST = `update_post edits or reschedules one post that hasn't gone out (DRAFT, SCHEDULED or FAILED), so change a post with it instead of deleting it and creating it again. Send only the fields that change. The approval stays as it is: a held post still needs approve_posts after the user's yes, and an APPROVED post goes out with the edit at its time, so for an APPROVED post show the user its current and new values and call update_post only after they say yes.`;
 
 const DELETE_POST = `delete_post (one post) and delete_posts (up to 100 in one call) remove posts from PostFast only — they never delete an already-published post from the social platform. Say so when a user asks to delete something that has already gone out.`;
 
@@ -61,6 +66,7 @@ const STDIO_INSTRUCTIONS = [
   LIMITS,
   CONTROLS,
   FAILED,
+  EDIT_POST,
   DELETE_POST,
   `Social inbox (comments on your posts — TikTok, Instagram, Facebook Pages, Threads; an account's inboxCapable flag from list_accounts says what is live today): read with list_inbox_conversations → list_inbox_items (get_inbox_unread_count for the total), reply with reply_to_inbox_item (public, under a specific comment item) or send_inbox_private_reply (Instagram only: one per comment, within 7 days). Whether and how long a reply can be comes ONLY from the conversation's server-computed canReply / maxReplyLength / windowState / disabledReason — never assume platform rules. Moderate with set_inbox_item_state (HIDE / UNHIDE / DELETE — DELETE removes the comment on the platform and cannot be undone), triage with set_inbox_conversation_status and assign_inbox_conversation, and call mark_inbox_conversation_read after presenting a thread. It is a comments inbox — never present it as DMs or messages.`,
 ].join('\n\n');
@@ -75,6 +81,7 @@ const REMOTE_INSTRUCTIONS = [
   LIMITS,
   CONTROLS,
   FAILED,
+  REMOTE_EDIT_POST,
   REMOTE_DELETE_POST,
   `Social inbox (comments on your posts: TikTok, Instagram, Facebook Pages, Threads; an account's inboxCapable flag from list_accounts says what is live today): read with list_inbox_conversations → list_inbox_items (get_inbox_unread_count for the total). A public reply under a comment, an Instagram private reply (one per comment, within 7 days) and a permanent comment deletion each take two tools: preview it with preview_comment_reply, preview_private_reply or preview_comment_deletion, show the user the preview, and carry it out with reply_to_comment, send_private_reply or delete_comment only after they say yes, even if they gave you the text. Whether and how long a reply can be comes ONLY from the conversation's server-computed canReply / maxReplyLength / windowState / disabledReason; never assume platform rules. Hide or restore a comment with set_inbox_item_state (HIDE / UNHIDE), triage with set_inbox_conversation_status and assign_inbox_conversation, and call mark_inbox_conversation_read after presenting a thread. It is a comments inbox; never present it as DMs or messages.`,
 ].join('\n\n');

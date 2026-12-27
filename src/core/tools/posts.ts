@@ -4,6 +4,7 @@ import type {
   ApprovePostsArgs,
   CreatePostsArgs,
   ListPostsArgs,
+  UpdatePostArgs,
 } from '../backend-port.js';
 import {
   CREATE_APPROVAL_STATUSES,
@@ -311,13 +312,47 @@ const controlsSchema = (binding: Binding) =>
       ),
   });
 
+/**
+ * update_post's controls: create_posts' settings by name. An open object keeps
+ * the listed schema small, and a client that fills every listed field with
+ * null can't clear settings it never named. The API drops a name it doesn't
+ * know without an error, so each name and value is checked against
+ * create_posts' own field here; null clears a setting and skips the check.
+ */
+const controlsChangeSchema = (binding: Binding) => {
+  const fields: Record<string, z.ZodType> = controlsSchema(binding).shape;
+  return z.looseObject({}).superRefine((controls, ctx) => {
+    for (const [name, value] of Object.entries(controls)) {
+      const field = fields[name];
+      if (!field) {
+        ctx.addIssue({ code: 'custom', path: [name], message: `${name} is not one of create_posts' controls` });
+      } else if (value !== null) {
+        for (const issue of field.safeParse(value).error?.issues ?? []) {
+          ctx.addIssue({ code: 'custom', path: [name, ...issue.path], message: issue.message });
+        }
+      }
+    }
+  });
+};
+
+const UPDATE_POST =
+  "Edit or reschedule one post that hasn't gone out: change its text, first comment, media, time or settings, instead of deleting it and creating it again. Works on DRAFT, SCHEDULED and FAILED posts; a post that is publishing right now (PROCESSING) or PUBLISHED can't be changed (HTTP 403), and an id that isn't in this workspace gives HTTP 404. Send only what changes: a field left out or null keeps its value, an empty string removes the text or the first comment, and an empty mediaItems list removes the media. mediaItems replaces the whole list, so to add, remove or reorder an item send the complete new list. controls changes only the settings it names, with the names and values of create_posts' controls; a setting set to null is cleared. To reschedule, send only scheduledAt. On a DRAFT or FAILED post a scheduledAt puts the post in the schedule (SCHEDULED), which is also how a FAILED post is retried; without one, a FAILED post stays FAILED. The account, the status and the approval can't be changed here: to post it on another account, create it there with create_posts. The edited post must still meet create_posts' rules, such as required media, character limits and a connected account for a new time, and a post that breaks one is refused with the same HTTP 400 codes as create_posts. Returns the updated post, as list_posts gives it. Before calling, show the user the post (account, time, first line) with its current values and the new ones.";
+
+/** What the unchanged approval means on each binding. */
+const UPDATE_POST_APPROVAL: Record<Binding, string> = {
+  stdio:
+    " The approval doesn't change (approvalStatus in list_posts): an APPROVED post goes out with the edit at its time, and a post held for approval stays held for review in PostFast.",
+  remote:
+    " The approval doesn't change (approvalStatus in list_posts). A post held for approval still goes out only through approve_posts, after the user's yes to it as it now stands. An APPROVED post goes out with the edit at its time, without another approval, so for an APPROVED post call this only after they say yes in the conversation.",
+};
+
 export const postTools: ToolDef[] = [
   {
     name: 'list_posts',
     binding: 'both',
     title: 'List Posts',
     description:
-      'List social media posts with optional filters for specific IDs, accounts, platform, status, and date range. Failed or missed posts carry a lastError { message, code }; codes include MISSED_DISCONNECTED (the account was disconnected when the post was due — reconnect, then retry) and MISSED_NOT_PUBLISHED (passed its scheduled time plus a 2h grace window without publishing). A published post\'s publishWarnings [{ step, code, message }] has one entry for each part of it that didn\'t go through (step FIRST_COMMENT, THUMBNAIL, CAPTIONS or PLAYLIST), with a message ready to show the user, and is [] when there is none; the post itself stays PUBLISHED. CAPTIONS and PLAYLIST entries are there when the post publishes, while FIRST_COMMENT and THUMBNAIL ones come later, usually within minutes, so read recent posts again later. Each post also carries platform (as in list_accounts; null when the post\'s account has since been removed from PostFast) and controls { threadsTopicTag, instagramPublishType, facebookContentType, tiktokIsDraft, youtubePrivacy }, each null when unset. Only the field for the post\'s own platform is meaningful: posts created through the API store every platform\'s defaults, so the other fields can be non-null.',
+      'List social media posts with optional filters for specific IDs, accounts, platform, status, and date range. Failed or missed posts carry a lastError { message, code }; codes include MISSED_DISCONNECTED (the account was disconnected when the post was due: reconnect, then retry it with update_post and a new scheduledAt) and MISSED_NOT_PUBLISHED (passed its scheduled time plus a 2h grace window without publishing). A published post\'s publishWarnings [{ step, code, message }] has one entry for each part of it that didn\'t go through (step FIRST_COMMENT, THUMBNAIL, CAPTIONS or PLAYLIST), with a message ready to show the user, and is [] when there is none; the post itself stays PUBLISHED. CAPTIONS and PLAYLIST entries are there when the post publishes, while FIRST_COMMENT and THUMBNAIL ones come later, usually within minutes, so read recent posts again later. Each post also carries platform (as in list_accounts; null when the post\'s account has since been removed from PostFast) and controls { threadsTopicTag, instagramPublishType, facebookContentType, tiktokIsDraft, youtubePrivacy }, each null when unset. Only the field for the post\'s own platform is meaningful: posts created through the API store every platform\'s defaults, so the other fields can be non-null.',
     inputSchema: {
       page: z.number().int().min(0).default(0).describe('Page number (0-based)'),
       limit: z
@@ -413,7 +448,7 @@ export const postTools: ToolDef[] = [
     binding: 'remote',
     title: 'Approve Posts',
     description:
-      "Approve posts so they publish at their scheduled time. This is the only way a post created with create_posts goes out, so show the user exactly what will be posted, where and when, and call this only after they say yes in the conversation, even if they asked you to post it. Can also set PENDING_APPROVAL, REJECTED or NEEDS_WORK. If its scheduled time passed more than 2 hours ago, don't approve it. Tell the user, and only if they agree, create it again with a new time and delete the old one.",
+      "Approve posts so they publish at their scheduled time. This is the only way a post created with create_posts goes out, so show the user exactly what will be posted, where and when, and call this only after they say yes in the conversation, even if they asked you to post it. Can also set PENDING_APPROVAL, REJECTED or NEEDS_WORK. If its scheduled time passed more than 2 hours ago, don't approve it as it is. Tell the user, and only if they agree, give it a new time with update_post, then approve it.",
     inputSchema: {
       postIds: z.array(z.uuid()).min(1).describe('Post ids to update'),
       approvalStatus: z.enum(SET_APPROVAL_STATUSES).describe('New approval status'),
@@ -504,5 +539,67 @@ export const bulkPostTools: ToolDef[] = [
     scopes: ['posts:delete'],
     portMethod: 'deletePosts',
     run: (port, args, workspaceId) => port.deletePosts!(args.ids as string[], workspaceId),
+  },
+];
+
+/**
+ * Editing a post. Registered after list_instagram_audio (see tools/index.ts),
+ * so the published order of every surface only grows at the end; portMethod
+ * lets a host whose adapter predates it skip the tool.
+ */
+export const editPostTools: ToolDef[] = [
+  {
+    name: 'update_post',
+    binding: 'both',
+    title: 'Update Post',
+    description: (binding) => UPDATE_POST + UPDATE_POST_APPROVAL[binding],
+    inputSchema: (binding) => ({
+      id: z.uuid().describe('Id of the post to change (from list_posts or create_posts)'),
+      content: z
+        .string()
+        .nullable()
+        .optional()
+        .describe('New post text. An empty string removes the text.'),
+      firstComment: z
+        .string()
+        .nullable()
+        .optional()
+        .describe('New first comment, on the networks create_posts names for it. An empty string removes it.'),
+      mediaItems: jsonParse(
+        z
+          .array(mediaItemSchema(binding))
+          .nullable()
+          .optional()
+          .describe('The complete new media list, which replaces the current one. An empty list removes the media.'),
+      ),
+      scheduledAt: z
+        .string()
+        .nullable()
+        .optional()
+        .describe(
+          'New time (ISO 8601), in the future and within a year. On a DRAFT or FAILED post it also puts the post in the schedule.',
+        ),
+      controls: jsonParse(
+        controlsChangeSchema(binding)
+          .nullable()
+          .optional()
+          .describe(
+            "The settings to change, with the names and values of create_posts' controls. A setting set to null is cleared; settings left out keep their values.",
+          ),
+      ),
+    }),
+    // Destructive: it overwrites stored values, which can't be restored.
+    // Idempotent: the same edit again leaves the post as it is. Open world: an
+    // APPROVED post goes out with the edit at its time.
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    scopes: ['posts:write'],
+    portMethod: 'updatePost',
+    run: (port, args, workspaceId) =>
+      port.updatePost!(args as unknown as UpdatePostArgs, workspaceId),
   },
 ];

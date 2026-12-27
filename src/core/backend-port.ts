@@ -13,6 +13,7 @@ import type {
   Platform,
   SignedUploadUrl,
   SocialAccount,
+  SocialPost,
   UploadType,
   WebhookEndpoint,
   WebhookEvent,
@@ -41,6 +42,20 @@ export interface CreatePostsArgs {
 export interface ApprovePostsArgs {
   postIds: string[];
   approvalStatus: string;
+}
+
+/**
+ * A field left out or null keeps its value; an empty string removes the text
+ * or the first comment, and an empty list the media. Within `controls`, only
+ * the settings named change, and a setting set to null is cleared.
+ */
+export interface UpdatePostArgs {
+  id: string;
+  content?: string | null;
+  firstComment?: string | null;
+  mediaItems?: unknown[] | null;
+  scheduledAt?: string | null;
+  controls?: Record<string, unknown> | null;
 }
 
 export interface AnalyticsArgs {
@@ -298,6 +313,9 @@ export interface BackendPort {
     ids: string[],
     workspaceId?: string,
   ): Promise<{ deletedIds: string[]; notFoundIds: string[] } | unknown>;
+
+  /** Edits one post and answers it as list_posts gives it (optional, same staggered-adoption rule). */
+  updatePost?(args: UpdatePostArgs, workspaceId?: string): Promise<SocialPost | unknown>;
 
   // Webhook endpoints and their delivery log (optional — same staggered-adoption rule).
   listWebhookEndpoints?(workspaceId?: string): Promise<WebhookEndpoint[] | unknown>;

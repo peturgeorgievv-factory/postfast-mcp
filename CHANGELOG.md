@@ -1,5 +1,13 @@
 # postfast-mcp
 
+## 0.20.0
+
+### Minor Changes
+
+- New tool `update_post`, on both bindings: it edits or reschedules one post that hasn't gone out (DRAFT, SCHEDULED or FAILED), so a post no longer has to be deleted and created again to change it. It takes the post's `id` and only what changes: `content`, `firstComment`, `mediaItems`, `scheduledAt` and `controls`. A field left out or sent as null keeps its value, an empty string removes the text or the first comment, an empty list removes the media, and `mediaItems` replaces the whole list. `controls` changes only the settings it names, with the names and values of `create_posts`' controls, and a setting set to null is cleared; a name that isn't one of those controls, or a value that `create_posts` would refuse, is refused before the call. To reschedule, send only `scheduledAt`; on a DRAFT or FAILED post it puts the post in the schedule, which is also how a failed post is retried. The account, the status and the approval don't change: a post that is publishing or published is refused with HTTP 403, and an APPROVED post goes out with the edit at its time. On the hosted binding, where every post waits for `approve_posts`, the description says to show the user the current and new values and to call it on an APPROVED post only after they say yes. The tool overwrites data, so it is marked destructive (and idempotent), and it needs the `posts:write` scope.
+
+  The server instructions on both bindings point changes and retries of failed posts at `update_post`, and `approve_posts` and `list_posts` say to give an overdue or failed post a new time with it instead of creating it again. The skills, the README, the `.mcpb` manifest and the LobeHub listing match. For hosts: the tool carries a `portMethod`, so an adapter without `updatePost(args: UpdatePostArgs, workspaceId)` skips it.
+
 ## 0.19.0
 
 ### Minor Changes

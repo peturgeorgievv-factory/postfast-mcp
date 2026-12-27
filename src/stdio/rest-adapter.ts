@@ -20,6 +20,7 @@ import type {
   SetInboxConversationStatusArgs,
   SetInboxItemStateArgs,
   TestWebhookEndpointArgs,
+  UpdatePostArgs,
   UpdateWebhookEndpointArgs,
   UploadUrlsArgs,
 } from '../core/backend-port.js';
@@ -224,6 +225,17 @@ export class RestAdapter implements BackendPort {
 
   deletePosts(ids: string[]): Promise<unknown> {
     return this.post('/social-posts/bulk-delete', { ids });
+  }
+
+  // JSON leaves out the fields that were not given; the API keeps those and the nulls.
+  updatePost(args: UpdatePostArgs): Promise<unknown> {
+    return this.request('PATCH', `/social-posts/${args.id}`, {
+      content: args.content,
+      firstComment: args.firstComment,
+      mediaItems: args.mediaItems,
+      scheduledAt: args.scheduledAt,
+      controls: args.controls,
+    });
   }
 
   getPostAnalytics(args: AnalyticsArgs): Promise<unknown> {

@@ -337,10 +337,10 @@ test('the remote binding is always gated: create_posts is held, set_inbox_item_s
     assert.match(tool(tools, 'approve_posts').description, /only after they say yes/);
   }
   const names = gatedTools(recordingPort().port).map((t) => t.name);
-  assert.equal(names.length, 39);
+  assert.equal(names.length, 40);
   // The comment tools take the place of the pair they replace; delete_posts, the
-  // webhook tools and list_instagram_audio follow, each wave appended.
-  assert.deepEqual(names.slice(24), [...COMMENT_TOOLS, 'delete_posts', ...WEBHOOK_TOOLS, 'list_instagram_audio']);
+  // webhook tools, list_instagram_audio and update_post follow, each wave appended.
+  assert.deepEqual(names.slice(24), [...COMMENT_TOOLS, 'delete_posts', ...WEBHOOK_TOOLS, 'list_instagram_audio', 'update_post']);
 });
 
 test('without a secret the remote binding stays gated and leaves out only the six comment tools', () => {
@@ -381,7 +381,7 @@ test('a short secret throws on remote; stdio ignores the gate', () => {
   const view = (tools) => tools.map((t) => [t.name, t.description, t.annotations, t._meta, t.run]);
   const plain = buildTools({ binding: 'stdio' });
   const withGate = buildTools({ binding: 'stdio', confirmGate: { secret: 'short' } });
-  assert.equal(withGate.length, 33);
+  assert.equal(withGate.length, 34);
   assert.deepEqual(view(withGate), view(plain));
 });
 
@@ -393,7 +393,7 @@ test('instructions: remote holds everything for a yes, stdio keeps its own text'
   const remote = SERVER_INSTRUCTIONS.remote.split('\n\n');
   assert.equal(remote.length, stdio.length);
   const differs = stdio.filter((p, i) => p !== remote[i]).map((p) => p.slice(0, 12));
-  assert.deepEqual(differs, ['Flow: list_a', 'The POSTFAST', 'Status & tim', 'delete_post ', 'Social inbox']);
+  assert.deepEqual(differs, ['Flow: list_a', 'The POSTFAST', 'Status & tim', 'update_post ', 'delete_post ', 'Social inbox']);
   for (const s of [
     'ChatGPT',
     'few minutes ahead',
@@ -409,6 +409,7 @@ test('instructions: remote holds everything for a yes, stdio keeps its own text'
     'preview it with preview_comment_reply, preview_private_reply or preview_comment_deletion, show the user the preview',
     'carry it out with reply_to_comment, send_private_reply or delete_comment only after they say yes',
     'call delete_post or delete_posts only after they say yes',
+    'for an APPROVED post show the user its current and new values and call update_post only after they say yes',
   ]) {
     assert.ok(SERVER_INSTRUCTIONS.remote.includes(s), s);
   }
@@ -419,8 +420,10 @@ test('instructions: remote holds everything for a yes, stdio keeps its own text'
 const CONSENT = {
   approve_posts: [
     /call this only after they say yes in the conversation/,
-    /don't approve it\. Tell the user, and only if they agree, create it again/,
+    /don't approve it as it is\. Tell the user, and only if they agree, give it a new time with update_post/,
   ],
+  // An APPROVED post goes out with the edit at its time, without another approval.
+  update_post: [/for an APPROVED post call this only after they say yes in the conversation/],
   delete_post: [/call this only after they say yes in the conversation/],
   delete_posts: [/show the user every post you are about to delete .* call this only after they say yes in the conversation/],
   preview_comment_reply: [/wait for their yes in the conversation before calling reply_to_comment, even if they already told you what to write/],

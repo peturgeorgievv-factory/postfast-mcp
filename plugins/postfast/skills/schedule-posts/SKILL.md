@@ -1,6 +1,6 @@
 ---
 name: schedule-posts
-description: Schedule and publish social media posts through PostFast, with the user's approval before anything goes out. Use when someone wants to post or schedule something on X, Instagram, Facebook, TikTok, LinkedIn, YouTube, Threads, Pinterest, Bluesky, Telegram or Google Business Profile, plan a week of content, save a draft for later, or check, fix or remove posts that are scheduled or failed.
+description: Schedule and publish social media posts through PostFast, with the user's approval before anything goes out. Use when someone wants to post or schedule something on X, Instagram, Facebook, TikTok, LinkedIn, YouTube, Threads, Pinterest, Bluesky, Telegram or Google Business Profile, plan a week of content, save a draft for later, or check, edit, reschedule, fix or remove posts that are scheduled or failed.
 ---
 
 # Schedule posts with PostFast
@@ -18,7 +18,7 @@ These steps use the PostFast connector's tools. PostFast holds each post you cre
 
 ### 1. Pick the workspace
 
-Call `list_workspaces`. With one workspace, carry on and leave `workspaceId` out. With several, use the one the user names or ask which, then pass its `id` as `workspaceId` on every call that follows, including `approve_posts`, `delete_post`, `delete_posts` and `list_posts` in later turns. Leaving it out uses the workspace the user connected, where a post from another workspace isn't found: `delete_post` then answers `deleted: false`, `delete_posts` lists it in `notFoundIds`, and `list_posts` returns nothing.
+Call `list_workspaces`. With one workspace, carry on and leave `workspaceId` out. With several, use the one the user names or ask which, then pass its `id` as `workspaceId` on every call that follows, including `approve_posts`, `update_post`, `delete_post`, `delete_posts` and `list_posts` in later turns. Leaving it out uses the workspace the user connected, where a post from another workspace isn't found: `update_post` then fails with HTTP 404, `delete_post` answers `deleted: false`, `delete_posts` lists it in `notFoundIds`, and `list_posts` returns nothing.
 
 ### 2. Pick the accounts
 
@@ -73,17 +73,19 @@ Give the full text, the media, and the settings that change what people see, suc
 
 When the user says yes to the preview, call `approve_posts` with the post ids and `approvalStatus: "APPROVED"`. Then check them with `list_posts` and `ids`: each should be SCHEDULED and APPROVED, and it publishes at its time.
 
-- **Changes:** there is no edit. Delete the held post with `delete_post` (its `id`, and the same `workspaceId`), create the new version (step 5), and preview again.
+- **Changes:** edit the held post with `update_post` (its `id`, the same `workspaceId`, and only the fields that change), then preview again (step 6). Don't delete it and create it again.
 - **No, or no answer:** leave the posts held. They stay in PostFast unpublished, where the user can review them. Delete them only if the user asks.
-- **The time has passed:** approved less than 2 hours late, the post goes out within about a minute. Past 2 hours, don't approve it: tell the user, and only if they agree, create it again with a new time and delete the old one.
+- **The time has passed:** approved less than 2 hours late, the post goes out within about a minute. Past 2 hours, don't approve it as it is: tell the user, and only if they agree, give it a new time with `update_post` (`scheduledAt`), then approve it.
 
 ## "Post it now"
 
 PostFast has no publish-now. Schedule the post about 5 minutes ahead and say so in the preview. If the yes arrives after that time, the post goes out right after approval (step 7).
 
-## Check, fix or remove posts
+## Check, change or remove posts
 
 - `list_posts` filters by `statuses` (DRAFT, SCHEDULED, PUBLISHED, FAILED), `platforms`, accounts (`socialMediaIds`, the `id`s from `list_accounts`), `from` and `to`, or `ids`, up to 50 per page.
-- A FAILED post has a `lastError`. MISSED_DISCONNECTED means its account was disconnected when it was due: reconnect the account (step 2), then create the post again. MISSED_NOT_PUBLISHED means it passed its time by more than 2 hours without going out. Other errors are usually media the network refused.
+- A FAILED post has a `lastError`. MISSED_DISCONNECTED means its account was disconnected when it was due: reconnect the account (step 2), then retry the post with `update_post` and a new `scheduledAt`. MISSED_NOT_PUBLISHED means it passed its time by more than 2 hours without going out. Other errors are usually media the network refused.
 - Each post shows its settings in `controls`. Only the field for the post's own network means anything; the others can hold defaults.
+- To change a post that hasn't gone out (DRAFT, SCHEDULED or FAILED), use `update_post` with its `id` and only what changes: a field left out or `null` keeps its value, an empty text or first comment removes it, and `mediaItems` replaces the whole list (an empty list removes the media). `controls` changes only the settings you name, and a setting set to `null` is cleared. To reschedule, send only `scheduledAt`. The account can't change: to move a post to another account, create it there. A post that is publishing or published can't be changed.
+- The approval doesn't change with an edit. A held post still needs the user's yes and `approve_posts`. An APPROVED post goes out with the change at its time, without another approval, so show the user the post's current and new values and call `update_post` only after they say yes.
 - `delete_post` removes a post from PostFast and stops a scheduled post from going out. To remove several, pass up to 100 ids to `delete_posts` in one call; it returns `deletedIds` and `notFoundIds`. Neither removes a post that was already published: that stays on the network until the user deletes it there, so say so. Deleting can't be undone, so confirm first: list every post you are about to delete.

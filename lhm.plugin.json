@@ -1,7 +1,7 @@
 {
   "identifier": "peturgeorgievv-factory-postfast-mcp",
   "name": "PostFast",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "description": "Schedule and manage social media posts with PostFast on Instagram, TikTok, Facebook, YouTube, LinkedIn, X, Threads, Pinterest, Bluesky, Telegram and Google Business Profile, answer comments on Instagram, Facebook, TikTok and Threads, and see how your posts performed. Run it locally with npx -y postfast-mcp and your workspace API key in POSTFAST_API_KEY: in PostFast, open API in the sidebar, then click Generate API Key. Or connect to the hosted server at https://mcp.postfa.st/mcp and sign in with OAuth, or send the workspace API key as Authorization: Bearer <key>.",
   "author": "PostFast",
   "authorUrl": "https://postfa.st",
@@ -26,7 +26,7 @@
     {
       "name": "list_posts",
       "title": "List Posts",
-      "description": "List social media posts with optional filters for specific IDs, accounts, platform, status, and date range. Failed or missed posts carry a lastError { message, code }; codes include MISSED_DISCONNECTED (the account was disconnected when the post was due — reconnect, then retry) and MISSED_NOT_PUBLISHED (passed its scheduled time plus a 2h grace window without publishing). A published post's publishWarnings [{ step, code, message }] has one entry for each part of it that didn't go through (step FIRST_COMMENT, THUMBNAIL, CAPTIONS or PLAYLIST), with a message ready to show the user, and is [] when there is none; the post itself stays PUBLISHED. CAPTIONS and PLAYLIST entries are there when the post publishes, while FIRST_COMMENT and THUMBNAIL ones come later, usually within minutes, so read recent posts again later. Each post also carries platform (as in list_accounts; null when the post's account has since been removed from PostFast) and controls { threadsTopicTag, instagramPublishType, facebookContentType, tiktokIsDraft, youtubePrivacy }, each null when unset. Only the field for the post's own platform is meaningful: posts created through the API store every platform's defaults, so the other fields can be non-null.",
+      "description": "List social media posts with optional filters for specific IDs, accounts, platform, status, and date range. Failed or missed posts carry a lastError { message, code }; codes include MISSED_DISCONNECTED (the account was disconnected when the post was due: reconnect, then retry it with update_post and a new scheduledAt) and MISSED_NOT_PUBLISHED (passed its scheduled time plus a 2h grace window without publishing). A published post's publishWarnings [{ step, code, message }] has one entry for each part of it that didn't go through (step FIRST_COMMENT, THUMBNAIL, CAPTIONS or PLAYLIST), with a message ready to show the user, and is [] when there is none; the post itself stays PUBLISHED. CAPTIONS and PLAYLIST entries are there when the post publishes, while FIRST_COMMENT and THUMBNAIL ones come later, usually within minutes, so read recent posts again later. Each post also carries platform (as in list_accounts; null when the post's account has since been removed from PostFast) and controls { threadsTopicTag, instagramPublishType, facebookContentType, tiktokIsDraft, youtubePrivacy }, each null when unset. Only the field for the post's own platform is meaningful: posts created through the API store every platform's defaults, so the other fields can be non-null.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1613,6 +1613,112 @@
         "title": "List Instagram Audio",
         "readOnlyHint": true,
         "destructiveHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "update_post",
+      "title": "Update Post",
+      "description": "Edit or reschedule one post that hasn't gone out: change its text, first comment, media, time or settings, instead of deleting it and creating it again. Works on DRAFT, SCHEDULED and FAILED posts; a post that is publishing right now (PROCESSING) or PUBLISHED can't be changed (HTTP 403), and an id that isn't in this workspace gives HTTP 404. Send only what changes: a field left out or null keeps its value, an empty string removes the text or the first comment, and an empty mediaItems list removes the media. mediaItems replaces the whole list, so to add, remove or reorder an item send the complete new list. controls changes only the settings it names, with the names and values of create_posts' controls; a setting set to null is cleared. To reschedule, send only scheduledAt. On a DRAFT or FAILED post a scheduledAt puts the post in the schedule (SCHEDULED), which is also how a FAILED post is retried; without one, a FAILED post stays FAILED. The account, the status and the approval can't be changed here: to post it on another account, create it there with create_posts. The edited post must still meet create_posts' rules, such as required media, character limits and a connected account for a new time, and a post that breaks one is refused with the same HTTP 400 codes as create_posts. Returns the updated post, as list_posts gives it. Before calling, show the user the post (account, time, first line) with its current values and the new ones. The approval doesn't change (approvalStatus in list_posts): an APPROVED post goes out with the edit at its time, and a post held for approval stays held for review in PostFast.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Id of the post to change (from list_posts or create_posts)"
+          },
+          "content": {
+            "description": "New post text. An empty string removes the text.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "firstComment": {
+            "description": "New first comment, on the networks create_posts names for it. An empty string removes it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mediaItems": {
+            "description": "The complete new media list, which replaces the current one. An empty list removes the media.",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "description": "Media key from upload_media / get_upload_urls (e.g. image/<uuid>.jpg)"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "IMAGE",
+                        "VIDEO"
+                      ]
+                    },
+                    "sortOrder": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "coverImageKey": {
+                      "description": "Media key of a custom cover/thumbnail for video posts. Supported on Instagram Reels, Facebook Reels, Pinterest video pins, and TikTok videos.",
+                      "type": "string"
+                    },
+                    "coverTimestamp": {
+                      "description": "Video cover timestamp in milliseconds (e.g. \"5000\" = 5s). Fallback when coverImageKey is also provided.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "type",
+                    "sortOrder"
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scheduledAt": {
+            "description": "New time (ISO 8601), in the future and within a year. On a DRAFT or FAILED post it also puts the post in the schedule.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "controls": {
+            "description": "The settings to change, with the names and values of create_posts' controls. A setting set to null is cleared; settings left out keep their values.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "title": "Update Post",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
         "openWorldHint": true
       }
     }

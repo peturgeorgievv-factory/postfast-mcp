@@ -80,7 +80,8 @@ for (const binding of ['stdio', 'remote']) {
 
   test(`${binding}: list_instagram_audio only reads, and comes after the webhook tools`, async () => {
     const tools = await listed(binding);
-    assert.deepEqual(tools.slice(-2).map((t) => t.name), ['list_webhook_deliveries', 'list_instagram_audio']);
+    const names = tools.map((t) => t.name);
+    assert.equal(names[names.indexOf('list_instagram_audio') - 1], 'list_webhook_deliveries');
     assert.deepEqual(tool(tools, 'list_instagram_audio').annotations, {
       title: 'List Instagram Audio',
       readOnlyHint: true,

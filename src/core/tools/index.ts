@@ -3,7 +3,7 @@ import { appTools } from './app.js';
 import { inboxConfirmTools } from './inbox-confirm.js';
 import { inboxTools } from './inbox.js';
 import { instagramTools } from './instagram.js';
-import { bulkPostTools, postTools } from './posts.js';
+import { bulkPostTools, editPostTools, postTools } from './posts.js';
 import { tiktokTools } from './tiktok.js';
 import { uploadTools } from './uploads.js';
 import { webhookTools } from './webhooks.js';
@@ -28,5 +28,6 @@ export const ALL_TOOLS: ToolDef[] = [
   ...bulkPostTools,
   ...webhookTools,
   ...instagramTools,
+  ...editPostTools,
   ...appTools,
 ];
