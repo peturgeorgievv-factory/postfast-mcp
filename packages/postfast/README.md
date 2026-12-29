@@ -4,6 +4,8 @@ The MCP server of [PostFast](https://postfa.st), the social media scheduler. It 
 
 This package runs the same server as [`postfast-mcp`](https://www.npmjs.com/package/postfast-mcp), at the same version. PostFast publishes both from [one repository](https://github.com/peturgeorgievv-factory/postfast-mcp).
 
+PostFast's packages on npm are `postfast`, `postfast-mcp`, `dsh-postfast`, `n8n-nodes-postfast` and `strapi-plugin-postfast`.
+
 ## Run it
 
 Get an API key: log in to [PostFast](https://app.postfa.st/dashboard) and open **API** in the sidebar. Then add the server to your MCP client's config:
@@ -36,7 +38,7 @@ To skip the install and the API key, connect any MCP client that supports OAuth 
 
 | Where | Name |
 | --- | --- |
-| npm | `postfast`, `postfast-mcp`, `n8n-nodes-postfast` |
+| npm | `postfast`, `postfast-mcp`, `dsh-postfast`, `n8n-nodes-postfast`, `strapi-plugin-postfast` |
 | MCP Registry | `st.postfa/postfast` |
 | Hosted MCP server | `https://mcp.postfa.st/mcp` |
 | REST API | `https://api.postfa.st` |

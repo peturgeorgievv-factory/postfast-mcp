@@ -1,0 +1,57 @@
+{
+  "name": "dsh-postfast",
+  "version": "1.0.0",
+  "description": "PostFast, the social media scheduler, for DeepSeek Harness: plan, schedule and approve posts on Instagram, TikTok, Facebook, YouTube, LinkedIn, X, Threads, Pinterest, Bluesky, Telegram and Google Business Profile, answer comments and see how posts perform",
+  "icon": "./icon.png",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "exports": {
+    "./locale/*.json": "./locale/*.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "icon.png",
+    "locale",
+    "skills"
+  ],
+  "engines": {
+    "dsh": ">=0.3.0-rc.5"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek",
+    "deepseek-harness",
+    "postfast",
+    "social-media",
+    "social-media-scheduler",
+    "scheduling",
+    "mcp",
+    "instagram",
+    "tiktok",
+    "facebook",
+    "youtube",
+    "linkedin",
+    "twitter",
+    "threads",
+    "pinterest",
+    "bluesky",
+    "telegram",
+    "google-business-profile"
+  ],
+  "author": "PostFast",
+  "license": "MIT",
+  "homepage": "https://postfa.st",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/peturgeorgievv-factory/postfast-mcp.git",
+    "directory": "packages/dsh-postfast"
+  },
+  "bugs": {
+    "url": "https://github.com/peturgeorgievv-factory/postfast-mcp/issues"
+  }
+}

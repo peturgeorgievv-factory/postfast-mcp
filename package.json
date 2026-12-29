@@ -28,6 +28,7 @@
     "build": "tsc && npm run build:view && npm run build:skills",
     "build:view": "tsc -p view/tsconfig.json && vite build --config view/vite.config.ts",
     "build:skills": "node scripts/copy-remote-skills.mjs",
+    "sync:skills": "node scripts/sync-client-skills.mjs",
     "dev": "tsc --watch",
     "start": "node dist/stdio/index.js",
     "test": "npm run build && node --test test/*.test.mjs",

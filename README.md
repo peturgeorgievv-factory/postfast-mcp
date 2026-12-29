@@ -2,6 +2,8 @@
 
 MCP server for the [PostFast](https://postfa.st) API: schedule and publish posts on Instagram, TikTok, YouTube, LinkedIn, Facebook, X (Twitter), Pinterest, Threads, Bluesky, Telegram and Google Business Profile from Claude, ChatGPT, Cursor, VS Code, Gemini CLI and other MCP clients.
 
+PostFast's packages on npm are `postfast`, `postfast-mcp`, `dsh-postfast`, `n8n-nodes-postfast` and `strapi-plugin-postfast`.
+
 ## Networks
 
 One server covers all eleven networks. Each page says what the tools do on that network, its limits, and how to ask for a post:
@@ -277,6 +279,7 @@ POSTFAST_API_KEY=your-key npx @modelcontextprotocol/inspector npx postfast-mcp
 | Where | Name |
 |-------|------|
 | npm | [`postfast-mcp`](https://www.npmjs.com/package/postfast-mcp), and [`postfast`](https://www.npmjs.com/package/postfast), which runs the same server at the same version: `npx -y postfast` |
+| DeepSeek Harness plugin | [`dsh-postfast`](https://github.com/peturgeorgievv-factory/postfast-mcp/tree/main/packages/dsh-postfast) on npm: the hosted server and PostFast's skills |
 | MCP Registry | `st.postfa/postfast` (up to 0.15.3: `io.github.peturgeorgievv-factory/postfast-mcp`, now deprecated) |
 | Hosted MCP server | `https://mcp.postfa.st/mcp` |
 | Gemini CLI extension | `postfast`, installed from this repository |
@@ -297,7 +300,8 @@ Tools are authored once in `src/core` (the catalog — schemas, descriptions,
 annotations, per-binding availability) and exposed to consumers as
 `postfast-mcp/core`; `src/stdio` binds the catalog to the public REST API.
 `packages/postfast` is the `postfast` package: a bin that starts this server,
-pinned to the same version.
+pinned to the same version. `packages/dsh-postfast` is the DeepSeek Harness
+plugin and `plugins/hermes` the Hermes Agent plugin, both for the hosted server.
 Releases: PRs add a `.changeset/*.md`; `npm run version` folds them into the
 bump + changelog, and pushing the `vX.Y.Z` tag publishes `postfast-mcp` and
 `postfast` to npm (OIDC trusted publishing, no npm token), the MCPB release,

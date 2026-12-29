@@ -1,0 +1,19 @@
+- insert:
+    - id: dsh-postfast-server
+      name: '@deepseek-ai/dsh-mcp-manager/server'
+      config:
+        serverName: postfast
+        transport: streamable-http
+        url: https://mcp.postfa.st/mcp
+        headers:
+          # DSH reads the key from its credentials when it connects. An expression would put the key in the config.
+          Authorization: 'Bearer ${credential:POSTFAST_API_KEY}'
+        # All tool definitions together are about 20,000 tokens, too many to send with every request.
+        toolLoading: on-demand
+    - id: dsh-postfast-skills
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        providerName: postfast
+        includeDefaultRoots: false
+        watch: false
+        bundledSkillDir: !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-postfast/package.json')), 'skills')
