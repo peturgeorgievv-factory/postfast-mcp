@@ -1,5 +1,11 @@
 # postfast-mcp
 
+## 0.20.1
+
+### Patch Changes
+
+- `create_posts`: the description of `content` says that on an Instagram Story viewers see this text as a caption, and that an empty string shows none. Only this description changes.
+
 ## 0.20.0
 
 ### Minor Changes

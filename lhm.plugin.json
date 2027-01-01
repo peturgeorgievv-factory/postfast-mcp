@@ -1,7 +1,7 @@
 {
   "identifier": "peturgeorgievv-factory-postfast-mcp",
   "name": "PostFast",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "description": "Schedule and manage social media posts with PostFast on Instagram, TikTok, Facebook, YouTube, LinkedIn, X, Threads, Pinterest, Bluesky, Telegram and Google Business Profile, answer comments on Instagram, Facebook, TikTok and Threads, and see how your posts performed. Run it locally with npx -y postfast-mcp and your workspace API key in POSTFAST_API_KEY: in PostFast, open API in the sidebar, then click Generate API Key. Or connect to the hosted server at https://mcp.postfa.st/mcp and sign in with OAuth, or send the workspace API key as Authorization: Bearer <key>.",
   "author": "PostFast",
   "authorUrl": "https://postfa.st",
@@ -131,7 +131,7 @@
               "properties": {
                 "content": {
                   "type": "string",
-                  "description": "Post text content"
+                  "description": "Post text content. On an Instagram Story, viewers see this text as a caption; an empty string shows none."
                 },
                 "firstComment": {
                   "description": "First comment posted automatically after publishing. Supported on X, Instagram, Facebook, YouTube, Threads, and TikTok (TikTok: max 1,200 chars). On YouTube the video must be public or unlisted (controls.youtubePrivacy PUBLIC, the default, or UNLISTED): a private one with a first comment is refused, which fails the whole request.",

@@ -140,7 +140,7 @@
               "properties": {
                 "content": {
                   "type": "string",
-                  "description": "Post text content"
+                  "description": "Post text content. On an Instagram Story, viewers see this text as a caption; an empty string shows none."
                 },
                 "firstComment": {
                   "description": "First comment posted automatically after publishing. Supported on X, Instagram, Facebook, YouTube, Threads, and TikTok (TikTok: max 1,200 chars). On YouTube the video must be public or unlisted (controls.youtubePrivacy PUBLIC, the default, or UNLISTED): a private one with a first comment is refused, which fails the whole request.",

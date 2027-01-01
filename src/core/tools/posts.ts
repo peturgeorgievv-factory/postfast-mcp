@@ -61,7 +61,11 @@ const mediaItemSchema = (binding: Binding) =>
 
 const postItemSchema = (binding: Binding) =>
   z.object({
-    content: z.string().describe('Post text content'),
+    content: z
+      .string()
+      .describe(
+        'Post text content. On an Instagram Story, viewers see this text as a caption; an empty string shows none.',
+      ),
     firstComment: z
       .string()
       .optional()
